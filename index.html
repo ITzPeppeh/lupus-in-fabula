@@ -66,6 +66,7 @@ dialog::backdrop{background:#1a0a1dcc}dialog>div{display:grid;gap:12px}
 @media(max-width:700px){#snd{right:12px}.scene:not(.s) svg{height:230px}.scene .t{position:static;padding:16px 16px 0}.scene .t p{max-width:none}.menu{right:auto;left:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .inv{display:grid;grid-template-columns:148px minmax(0,1fr);gap:16px;align-items:center}.inv svg{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.inv div{display:grid;gap:10px}
+.buio{min-height:100vh;display:grid;align-content:center;gap:14px;padding:72px 24px;text-align:center;background:#0b040d;color:#a58aa3;position:relative}.buio p{margin:auto}.buio .menu{background:#1d0f21;color:#c9b0c6;right:auto;left:12px}
 </style></head><body>
 <main id="app"></main><div id="snd" hidden></div><dialog id="dlg" aria-label="Menu"><div id="dl"></div></dialog>
 <script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/rete.js"></script>
@@ -79,7 +80,7 @@ const R={
  medium:{n:'Medium',t:'villaggio',c:'#7b6a94',max:1,d:'Dalla seconda notte scopre se chi è finito al rogo era un lupo.'},
  strega:{n:'Strega',t:'villaggio',c:'#5a7d3a',max:1,d:'Ha una pozione che salva e una che uccide, una volta sola ciascuna.'},
  cacciatore:{n:'Cacciatore',t:'villaggio',c:'#a8602c',max:1,d:'Quando muore, porta con sé una persona a scelta.'},
- bambina:{n:'Bambina',t:'villaggio',c:'#5b7fb0',max:1,get d(){return net.role||S.multi?'Di notte può spiare i lupi: scopre due nomi, uno è un lupo. Una volta su tre la vedono e sbranano lei.':'Quando i lupi sono svegli può socchiudere gli occhi e sbirciare. Se la vedono, possono sbranare lei.'}},
+ bambina:{n:'Bambina',t:'villaggio',c:'#5b7fb0',max:1,d:'Quando i lupi sono svegli può socchiudere gli occhi e sbirciare. Se la vedono, possono sbranare lei.'},
  cupido:{n:'Cupido',t:'villaggio',c:'#d9738a',max:1,d:'La prima notte lega due innamorati: se muore uno, muore anche l’altro.'},
  massone:{n:'Massone',pl:'Massoni',t:'villaggio',c:'#8a7a55',max:3,min:2,d:'I massoni si riconoscono la prima notte. Sono almeno due.'},
  indemoniato:{n:'Indemoniato',t:'lupi',c:'#54304f',max:1,d:'È umano, ma vince con i lupi. Non sa chi sono.'},
@@ -204,6 +205,7 @@ function deal(){const d=[];for(const k in S.counts)for(let i=0;i<S.counts[k];i++
  for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}
  S.P=S.names.map((n,i)=>({n,k:S.multi?S.roster[i].k:0,notes:[],r:d[i],alive:true,seen:false}));
  Object.assign(S,{round:0,lovers:null,heal:true,poison:true,lastGuard:null,burned:null,hunt:[],jest:false,log:[],win:null});hist=[];hold=null;to(S.multi?'card':'deal')}
+const nightPlan=()=>({i:0,sub:'open',sel:[],sleep:true,q:ORDER.filter(r=>of(r,false).length&&(of(r).length||!S.opt.reveal)&&(!['cupido','massone'].includes(r)||S.round==1)&&(r!='medium'||S.round>1))});
 function startNight(){if(S.multi)return mNight();quiet();hist=[];S.round++;const has=r=>of(r,false).length;
  S.N={i:0,sub:'open',sel:[],q:ORDER.filter(r=>has(r)&&(of(r).length||!S.opt.reveal)&&(!['cupido','massone'].includes(r)||S.round==1)&&(r!='medium'||S.round>1))};
  S.nightSnap=snap();S.phase='night';paused=false;S.N.sleep=true;windOn();awake();scrollTo(0,0);night()}
@@ -235,10 +237,10 @@ function dawn(){quiet();windOff();const N=S.N,out=[];
  S.D={k:'dawn',list:out,next:'day'};
  if(S.round==1&&S.lovers&&!S.multi){S.P.forEach(p=>p.seen=false);announce('È l’alba. Aprite gli occhi e passatevi il telefono: ognuno scopra in segreto se è innamorato.');to('lovers')}else showDead()}
 const deadLine=()=>{const D=S.D,n=list(D.list.map(nm)),b=nm(D.list[0]??0);
- return D.k=='dawn'?(D.list.length>1?`È l’alba.|Il gallo canta, ma troppe finestre restano chiuse.|Questa notte il villaggio ha perso ${n}.`:n?one([`È l’alba.|La porta di ${n} è spalancata, e dentro non c’è nessuno.|Il villaggio ha perso ${n}.`,`È l’alba.|All’appello manca una voce.|Quella di ${n}.`,`È l’alba.|Il gallo canta. ${n}, invece, non risponde più.`]):one(['È l’alba.|Contatevi pure: ci siete tutti.|Questa notte non è morto nessuno.','È l’alba.|Che strano silenzio… Nessuna vittima, questa notte.']))
+ return D.k=='dawn'?(D.list.length>1?`È l’alba. Aprite gli occhi.|Il gallo canta, ma troppe finestre restano chiuse.|Questa notte il villaggio ha perso ${n}.`:n?one([`È l’alba. Aprite gli occhi.|La porta di ${n} è spalancata, e dentro non c’è nessuno.|Il villaggio ha perso ${n}.`,`È l’alba. Aprite gli occhi.|All’appello manca una voce.|Quella di ${n}.`,`È l’alba. Aprite gli occhi.|Il gallo canta. ${n}, invece, non risponde più.`]):one(['È l’alba. Aprite gli occhi.|Contatevi pure: ci siete tutti.|Questa notte non è morto nessuno.','È l’alba. Aprite gli occhi.|Che strano silenzio… Nessuna vittima, questa notte.']))
  :D.k=='burn'?(D.list.length?one([`Il villaggio ha deciso.|Al rogo va ${b}.`,`La piazza si riempie, il fuoco è acceso.|Addio, ${b}.`])+(D.list[1]!=null?`|E ${nm(D.list[1])}, a guardare le fiamme, muore di crepacuore.`:''):'Il villaggio non trova un accordo.|Oggi il rogo resta spento.')
  :D.list.length?`Uno sparo.|Il Cacciatore porta con sé ${n}.`:'Il Cacciatore abbassa il fucile.|Non spara.'};
-const deadSay=()=>{const D=S.D,n=D.list.length;if(!n)return'';return D.k=='dawn'?(n>1?'È l’alba.|Il gallo canta, ma troppe finestre restano chiuse.|Guardate chi manca all’appello.':one(['È l’alba.|Una porta è spalancata, e dentro non c’è nessuno.|Guardate chi manca all’appello.','È l’alba.|Il gallo canta, ma qualcuno non risponde più.|Guardate chi manca all’appello.'])):D.k=='burn'?one(['Il villaggio ha deciso.|Il rogo è acceso. Addio.','La piazza si riempie, il fuoco è acceso.|Addio.'])+(n>1?'|E qualcuno, a guardare le fiamme, muore di crepacuore.':''):'Uno sparo.|Il Cacciatore non se ne va da solo.'};
+const deadSay=()=>{const D=S.D,n=D.list.length;if(!n)return'';return D.k=='dawn'?(n>1?'È l’alba. Aprite gli occhi.|Il gallo canta, ma troppe finestre restano chiuse.|Guardate chi manca all’appello.':one(['È l’alba. Aprite gli occhi.|Una porta è spalancata, e dentro non c’è nessuno.|Guardate chi manca all’appello.','È l’alba. Aprite gli occhi.|Il gallo canta, ma qualcuno non risponde più.|Guardate chi manca all’appello.'])):D.k=='burn'?one(['Il villaggio ha deciso.|Il rogo è acceso. Addio.','La piazza si riempie, il fuoco è acceso.|Addio.'])+(n>1?'|E qualcuno, a guardare le fiamme, muore di crepacuore.':''):'Uno sparo.|Il Cacciatore non se ne va da solo.'};
 function showDead(){S.D.tx=deadLine();announce(S.D.tx,deadSay());to('dead')}
 function proceed(){const n=S.D.next;
  while(S.hunt.length&&!al().length)S.hunt.shift();
@@ -268,12 +270,12 @@ setup(){const M=S.multi;const n=S.names.length,s=special(),c=Math.max(0,n-s),pb=
  const vs=voices(),O=S.opt,sw=(k,t,d)=>`<label class="sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" id="o-${k}" data-o="${k}" ${O[k]?'checked':''}></label>`;
  return scene(0,'<h1>Lupus in Fabula</h1><p>Il telefono fa da narratore. Voi mentite.</p>')+`<div class="wrap cols"><div class="stage" style="width:100%;gap:32px"><section><h2>Chi gioca${n?` (${n})`:''}</h2>${M?lobbyList():`<form id="f" class="row"><input class="x" id="name" autocomplete="off" maxlength="120" placeholder="Nome, o più nomi con la virgola" aria-label="Nome del giocatore"><button>Aggiungi</button></form>${err?`<p>${esc(err)}</p>`:''}<ul class="names">${S.names.map((x,i)=>`<li>${esc(x)}${btn('del','×',i,'',`aria-label="Togli ${esc(x)}"`)}</li>`).join('')}</ul>`}</section>
  <section><h2>La partita</h2><div class="set">
- ${M?sw('talk','Voce narrante','Parla solo questo telefono: tieni alto il volume.'):`<label class="sw"><span><b>Narratore</b><small>${O.me?'Una persona non gioca, legge il testo e tocca lo schermo.':'Il telefono parla e giocate tutti.'}</small></span><select id="o-me" data-o="me"><option value="" ${canSpeak||tts?'':'disabled'}>Voce del telefono</option><option value="1" ${O.me?'selected':''}>Leggo io</option></select></label>`}
+ ${M?sw('talk','Voce narrante','Parla solo questo telefono, e di notte chiama i ruoli: tieni alto il volume.'):`<label class="sw"><span><b>Narratore</b><small>${O.me?'Una persona non gioca, legge il testo e tocca lo schermo.':'Il telefono parla e giocate tutti.'}</small></span><select id="o-me" data-o="me"><option value="" ${canSpeak||tts?'':'disabled'}>Voce del telefono</option><option value="1" ${O.me?'selected':''}>Leggo io</option></select></label>`}
  ${(M?!O.talk:O.me)?'':`<div class="row" style="padding:10px 0">${false?`<select class="x" id="o-voice" data-o="voice" aria-label="Voce" style="width:auto">${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI==O.voice?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:''}<select class="x" id="o-rate" data-o="rate" aria-label="Velocità della voce" style="width:auto">${[['0.8','Lenta'],['0.95','Normale'],['1.15','Veloce']].map(([v,t])=>`<option value="${v}" ${v==O.rate?'selected':''}>${t}</option>`).join('')}</select>${btn('test','Prova la voce')}</div>`}
  ${mute&&(M?O.talk:!O.me)?`<p class="warn">${voiceTip()}</p>`:''}
  ${!M&&O.me&&!canSpeak?'<p class="soft">Questa app non ha la voce: per averla apri la pagina in Chrome o Safari.</p>':''}
  <label class="sw"><b>Tempo per discutere</b><select id="o-mins" data-o="mins">${[1,2,3,4,5,7,10,15].map(m=>`<option value="${m}" ${m==O.mins?'selected':''}>${m} min</option>`).join('')}</select></label>
- ${sw('ballot','Ballottaggio','I più votati si difendono, poi si rivota.')}${sw('reveal','Svela il ruolo dei morti','Più facile per il villaggio. Rende inutile il Medium.')}${sw('peace','Prima notte senza vittime','I lupi si riconoscono e basta.')}${sw('sound','Vento di notte',M?'Sottofondo mentre fate le vostre scelte.':'Copre il rumore di chi tocca lo schermo.')}</div></section></div>
+ ${sw('ballot','Ballottaggio','I più votati si difendono, poi si rivota.')}${sw('reveal','Svela il ruolo dei morti','Più facile per il villaggio. Rende inutile il Medium.')}${sw('peace','Prima notte senza vittime','I lupi si riconoscono e basta.')}${sw('sound','Vento di notte','Copre il rumore di chi tocca lo schermo.')}</div></section></div>
  <section><div class="row"><h2 class="x">I ruoli</h2>${btn('auto','Usa i consigliati','','',n<5?'disabled':'')}</div>
  ${n>=5&&s<=n?`<div class="bar" aria-hidden="true">${Object.keys(TEAM).filter(k=>tm[k]).map(k=>`<i style="flex:${tm[k]};background:${TEAM[k]}"></i>`).join('')}</div><p>${tm.villaggio} per il villaggio, ${tm.lupi||0} per i lupi${tm.criceto||tm.giullare?`, ${(tm.criceto||0)+(tm.giullare||0)} per conto proprio`:''}.</p>`:''}
  <div>${Object.keys(R).map(k=>{const r=R[k],q=k=='contadino'?c:S.counts[k]||0;return`<div class="role">${pic(k)}<div><b>${r.n}</b><small>${r.d}</small></div><div class="st">${k=='contadino'?`<span title="Calcolati da soli">${q}</span>`:btn('dec','−',k,'',`aria-label="Meno ${r.n}" ${q?'':'disabled'}`)+`<span>${q}</span>`+btn('inc','+',k,'',`aria-label="Più ${r.n}" ${q>=r.max?'disabled':''}`)}</div></div>`}).join('')}</div>
@@ -371,7 +373,7 @@ setInterval(sync,1300);
 /* giocatore: riceve la propria vista */
 async function got(m){const d=m.data;if(net.role!='guest'||!d||d.to!=net.pub.slice(1,25))return;if(d.k!=net.hk)net.last=0;if(d.r<(net.last||0))return;
  try{const v=await unseal(d.k,d);if(d.r<(net.last||0))return;net.last=d.r;net.hk=d.k;net.off=Date.now()-d.n;net.room.presence({ack:d.r}).catch(()=>{});setView(v)}catch{}}
-function setView(v){const n=v.q!=W?.q||v.ph!=W?.ph;W=v;if(n){C={sel:v.ask?.cur||[],save:false};if(v.ph=='card')hold={i:0,ok:false,on:false};else if(!hold)hold={i:0,ok:true,on:false};try{if(v.ask&&v.ph!='day')navigator.vibrate?.(60)}catch{}}
+function setView(v){const n=v.q!=W?.q||v.ph!=W?.ph;W=v;if(n){C={sel:v.ask?.cur||[],save:false};if(v.ph=='card')hold={i:0,ok:false,on:false};else if(!hold)hold={i:0,ok:true,on:false};try{if(v.ask&&v.ph!='day'&&v.ph!='mnight')navigator.vibrate?.(60)}catch{}}
  render();if(n)scrollTo(0,0)}
 function send(x){C.sent=true;const o={q:W.q,...x};if(net.role=='host')answer(W.me,o);else seal(net.hk,o).then(a=>net.room.presence({a})).catch(()=>{C.sent=false;render()});render()}
 
@@ -383,30 +385,32 @@ function ask(i){const p=S.P[i],A=al(),oth=A.filter(x=>x!=i),N=S.N,done=S.A[i];if
  if(S.phase=='day')return{k:'ready',cur};
  if(S.phase=='vote'||S.phase=='ballot')return{t:S.phase=='vote'?'Chi mandi al rogo?':'Ballottaggio: chi va al rogo?',o:(S.phase=='vote'?A:S.B).filter(x=>x!=i),z:'Nessuno al rogo',b:'Vota',cur};
  if(S.phase!='mnight')return null;
- if(N.st==1){
-  if(p.r=='lupo'&&!(S.round==1&&S.opt.peace)){const w=of('lupo'),v=w.filter(x=>x!=i&&S.A[x]?.t[0]!=null).map(x=>`${nm(x)} vuole ${nm(S.A[x].t[0])}.`);const all=w.every(x=>S.A[x]),same=new Set(w.map(x=>S.A[x]?.t[0])).size==1;
-   return{t:'Chi sbranate stanotte?',d:[w.length>1?'Dovete scegliere la stessa persona.':'',...v,all&&!same?'Non siete d’accordo: uno di voi cambi scelta.':''].filter(Boolean).join(' '),o:A.filter(x=>S.P[x].r!='lupo'),b:'Sbrana',cur}}
-  if(p.r=='veggente')return{t:'Su chi vuoi la verità?',o:oth,b:'Guarda',cur,lock:1};
-  if(p.r=='guardia')return{t:'Chi proteggi stanotte?',o:oth.filter(x=>x!==S.lastGuard),z:'Non proteggere nessuno',b:'Proteggi',cur};
-  if(p.r=='bambina'&&!(S.round==1&&S.opt.peace))return{t:'Vuoi spiare i lupi?',d:'Scopri due nomi: uno è un lupo. Ma una volta su tre ti vedono, e sbranano te.',o:[],z:'Resto a letto',h:1,hl:'Spia i lupi',cur,lock:1};
-  if(p.r=='cupido'&&S.round==1)return{t:'Chi si innamora?',d:'Scegli due persone. Puoi scegliere anche te.',o:A,m:2,b:'Unisci',cur};
-  return{t:'Chi sospetti?',d:p.r=='lupo'?'Stanotte non si uccide: rispondi e basta.':'Non cambia la partita: serve perché tutti tocchino lo schermo.',o:oth,b:'Sospetto di',cur}}
- if(p.r=='strega'&&(S.heal||S.poison))return{t:'Vuoi usare una pozione?',d:[S.heal?(N.wolf!=null?`I lupi hanno scelto ${nm(N.wolf)}.`:'I lupi non hanno scelto nessuno.'):'La pozione che salva è finita.',S.poison?'Tocca un nome per avvelenare.':'Il veleno è finito.'].join(' '),o:S.poison?oth:[],z:'Non fare niente',b:'Avvelena',h:S.heal&&N.wolf!=null?nm(N.wolf):0,cur};
- return{t:'Di chi ti fidi?',d:'Non cambia la partita: serve perché tutti tocchino lo schermo.',o:oth,b:'Mi fido di',cur}}
-const waiting=()=>S.phase=='card'?S.P.map((_,i)=>i):S.phase=='hunter'?[S.hunt[0]]:['mnight','vote','ballot','day'].includes(S.phase)?al():[];
+ const r=N.q[N.i];if(p.r!=r||N.sub!='act'&&N.sub!='result')return null;const ack=(t,d)=>({k:'ack',t,d,cur});
+ if(N.sub=='result')return ack(`${nm(N.seen)} ${S.P[N.seen].r=='lupo'?'è un lupo.':'non è un lupo.'}`);
+ if(r=='massone')return ack('Riconoscetevi',`I massoni sono ${list(of(r).map(nm))}.`);
+ if(r=='medium')return ack(S.burned==null?'Ieri nessuno è finito al rogo.':`${nm(S.burned)} ${S.P[S.burned].r=='lupo'?'era un lupo.':'non era un lupo.'}`);
+ if(r=='veggente')return{t:'Su chi vuoi la verità?',o:oth,b:'Guarda',cur};
+ if(r=='guardia')return{t:'Chi proteggi stanotte?',o:oth.filter(x=>x!==S.lastGuard),z:'Non proteggere nessuno',b:'Proteggi',cur};
+ if(r=='cupido')return{t:'Chi si innamora?',d:'Scegli due persone. Puoi scegliere anche te.',o:A,m:2,b:'Unisci',cur};
+ if(r=='lupo'){const w=of('lupo');if(S.round==1&&S.opt.peace)return ack('Riconoscetevi',`${w.length>1?'Il branco':'Il lupo'}: ${list(w.map(nm))}. Stanotte non si uccide.`);
+  const v=w.filter(x=>x!=i&&S.A[x]?.t[0]!=null).map(x=>`${nm(x)} vuole ${nm(S.A[x].t[0])}.`),all=w.every(x=>S.A[x]),same=new Set(w.map(x=>S.A[x]?.t[0])).size==1;
+  return{t:'Chi sbranate stanotte?',d:[w.length>1?'Dovete scegliere la stessa persona.':'',...v,all&&!same?'Non siete d’accordo: uno di voi cambi scelta.':''].filter(Boolean).join(' '),o:A.filter(x=>S.P[x].r!='lupo'),b:'Sbrana',cur}}
+ return{t:'Vuoi usare una pozione?',d:[S.heal?(N.wolf!=null?`I lupi hanno scelto ${nm(N.wolf)}.`:'I lupi non hanno scelto nessuno.'):'La pozione che salva è finita.',S.poison?'Tocca un nome per avvelenare.':'Il veleno è finito.'].join(' '),o:S.poison?oth:[],z:'Non fare niente',b:'Avvelena',h:S.heal&&N.wolf!=null?nm(N.wolf):0,cur}}
+const waiting=()=>S.phase=='card'?S.P.map((_,i)=>i):S.phase=='hunter'?[S.hunt[0]]:S.phase=='mnight'?(['act','result'].includes(S.N.sub)?of(S.N.q[S.N.i]):[]):['vote','ballot','day'].includes(S.phase)?al():[];
 function viewFor(i,full){const v={ph:S.phase,h:net.name,rd:S.round,c:{},me:i};
  if(S.phase=='setup')return{...v,ph:'lobby',n:S.names};
  if(i<0&&!full)return{...v,ph:'late'};
  const p=S.P[i],w=waiting(),miss=w.filter(x=>!S.A[x]).length;
- Object.assign(v,{q:S.q,n:S.P.map(x=>x.n),a:S.P.map(x=>+x.alive).join(''),tot:w.length,miss:S.phase=='mnight'?Math.max(1,miss):miss});
+ Object.assign(v,{q:S.q,n:S.P.map(x=>x.n),a:S.P.map(x=>+x.alive).join(''),tot:w.length,miss:S.phase=='mnight'&&!(p&&ask(i))?0:S.phase=='mnight'?Math.max(1,miss):miss});
  for(const x of S.P)v.c[x.r]=(v.c[x.r]||0)+1;
  if(p){v.r=p.r;v.inf=[];const g=of(p.r,false).filter(x=>x!=i).map(nm);
   if((p.r=='lupo'||p.r=='massone')&&g.length)v.inf.push(`${p.r=='lupo'?'Lupi':'Massoni'} con te: ${list(g)}.`);
-  if(S.lovers?.includes(i))v.inf.push(`Tu e ${nm(S.lovers.find(x=>x!=i))} siete innamorati.`);
+  if(S.lovers?.includes(i))v.inf.push(`Tu e ${nm(S.lovers.find(x=>x!=i))} siete innamorati.`);else if(S.lovers&&S.round==1&&S.phase!='mnight')v.inf.push('Cupido non ti ha colpito.');
+  if(S.lovers&&S.round==1&&S.phase=='dead')v.cu=1;
   v.inf.push(...p.notes.slice(-6));v.ask=ask(i);v.ok=!!S.A[i]}
  if(S.phase=='day')v.T=S.T;
  if(S.phase=='hunter')v.tx=`${nm(S.hunt[0])} era il Cacciatore. Ha ancora un colpo.`;
- if(S.phase=='mnight')v.tx=S.N.st==1?'Il villaggio dorme. Tu no.':'La notte non è ancora finita.';
+ if(S.phase=='mnight')v.tx=line||'È notte.';
  if(S.phase=='ballot'||S.phase=='dead'&&S.D.k=='burn')v.vt=S.votes;
  if(S.phase=='dead'){v.tx=plain(S.D.tx);v.dl=S.D.list;if(S.opt.reveal)v.rl=S.D.list.map(x=>S.P[x].r)}
  if(S.opt.reveal)v.rd2=S.P.map(x=>x.alive?0:x.r);
@@ -418,24 +422,31 @@ function answer(i,x){if(!x||x.q!=S.q)return;const a=ask(i);if(!a||a.lock&&S.A[i]
  const t=[...new Set(Array.isArray(x.t)?x.t:[])].filter(y=>!a.o||a.o.includes(y)),m=a.m||1;
  if(!a.k){if(t.length>m||t.length<m&&!(a.z&&!t.length))return}
  S.A[i]={t,s:!!x.s&&!!a.h};
- if(S.phase=='mnight'&&S.N.st==1&&S.P[i].r=='veggente'){const l=S.P[t[0]].r=='lupo';S.N.seen=t[0];S.P[i].notes.push(`Notte ${S.round}: ${nm(t[0])} ${l?'è un lupo':'non è un lupo'}.`);S.log.push(`Notte ${S.round}: il Veggente scruta ${nm(t[0])}.`)}
- if(S.phase=='mnight'&&S.N.st==1&&S.P[i].r=='bambina'&&S.A[i].s){const no=al().filter(y=>y!=i&&S.P[y].r!='lupo');if(no.length){const w=one(of('lupo')),z=one(no),q=rnd(2)?[w,z]:[z,w];S.P[i].notes.push(`Notte ${S.round}: tra ${nm(q[0])} e ${nm(q[1])}, uno è un lupo.`);S.log.push(`Notte ${S.round}: la Bambina spia i lupi e vede ${nm(q[0])} e ${nm(q[1])}.`)}}
+ if(S.phase=='mnight'&&S.N.sub=='act'&&S.P[i].r=='veggente'){const l=S.P[t[0]].r=='lupo';S.N.seen=t[0];S.P[i].notes.push(`Notte ${S.round}: ${nm(t[0])} ${l?'è un lupo':'non è un lupo'}.`);S.log.push(`Notte ${S.round}: il Veggente scruta ${nm(t[0])}.`)}
  if(S.phase=='hunter'){S.sel=t[0]??null;return shoot()}
- if(waiting().every(y=>S.A[y])&&(S.phase!='mnight'||S.N.st!=1||new Set(of('lupo').filter(()=>!(S.round==1&&S.opt.peace)).map(y=>S.A[y].t[0])).size<2))return onward();
+ if(waiting().every(y=>S.A[y])&&(S.phase!='mnight'||S.N.q[S.N.i]!='lupo'||new Set(of('lupo').map(y=>S.A[y].t[0])).size<2))return onward();
  render()}
-function onward(){const f=S.phase;if(f=='card')return mNight();if(f=='day')return mVote();if(f=='vote'||f=='ballot')return count();if(f=='hunter'){S.sel=null;return shoot()}if(f=='mnight')return S.N.st==1?dusk():witch()}
-function mNight(){quiet();S.round++;S.N={st:1};
+function onward(){const f=S.phase;if(f=='card')return mNight();if(f=='day')return mVote();if(f=='vote'||f=='ballot')return count();if(f=='hunter'){S.sel=null;return shoot()}if(f=='mnight')return mdone()}
+function mNight(){quiet();S.round++;S.N=nightPlan();
  if(S.round>1)for(const i of of('medium'))S.P[i].notes.push(S.burned==null?`Giorno ${S.round-1}: nessuno al rogo.`:`Al rogo: ${nm(S.burned)} ${S.P[S.burned].r=='lupo'?'era un lupo':'non era un lupo'}.`);
- windOn();announce(one(DARK)+'|Guardate il vostro schermo. E non fatelo vedere a nessuno.');to('mnight')}
-function dusk(){const N=S.N,L=t=>S.log.push(`Notte ${S.round}: ${t}`),g=r=>S.A[of(r)[0]]?.t??[];
- if(S.round==1&&g('cupido').length==2){S.lovers=g('cupido');L(`Cupido fa innamorare ${list(S.lovers.map(nm))}.`)}
- N.guard=g('guardia')[0]??null;if(of('guardia').length)S.lastGuard=N.guard;if(N.guard!=null)L(`la Guardia protegge ${nm(N.guard)}.`);
- if(!(S.round==1&&S.opt.peace)){const c={};for(const w of of('lupo')){const t=S.A[w]?.t[0];if(t!=null)c[t]=(c[t]||0)+1}const m=Math.max(0,...Object.values(c)),b=Object.keys(c).filter(k=>c[k]==m);if(b.length){N.wolf=+one(b);L(`i lupi scelgono ${nm(N.wolf)}.`)}}
- const b=of('bambina')[0];if(b!=null&&S.A[b]?.s&&!rnd(3)){N.wolf=b;L(`i lupi scoprono la Bambina e vanno da ${nm(b)}.`)}
- if(of('strega',false).length&&(of('strega').length||!S.opt.reveal)){N.st=2;announce('I lupi hanno finito.|Ma in una casa, al limite del bosco, una candela è ancora accesa.');to('mnight')}else dawn()}
-function witch(){const N=S.N,w=of('strega')[0],a=S.A[w],L=t=>S.log.push(`Notte ${S.round}: ${t}`);
- if(a?.s&&S.heal){N.healed=true;S.heal=false;L(`la Strega salva ${nm(N.wolf)}.`)}
- if(a&&a.t[0]!=null&&S.poison){N.pois=a.t[0];S.poison=false;L(`la Strega avvelena ${nm(N.pois)}.`)}dawn()}
+ windOn();paused=false;line='';to('mnight');mrun()}
+/* la voce chiama un ruolo alla volta; risponde solo il telefono di chi è chiamato */
+async function sayM(t){line=plain(t);render();if(S.opt.talk)try{await speak(t);if(mute)mute=false;return}catch{mute=true}await wait(1500+t.length*70)}
+async function mrun(){const k=++tok,N=S.N,ok=()=>k==tok;
+ if(N.sleep){await sayM(`Notte ${S.round}.|${one(DARK)}|Chiudete tutti gli occhi.`);if(!ok())return;await wait(3000);if(!ok())return;N.sleep=false}
+ for(;;){const r=N.q[N.i];if(!r)return dawn();
+  if(N.sub=='open'){await sayM(r=='lupo'&&S.round==1&&S.opt.peace?'Lupi, aprite gli occhi e riconoscetevi.|Stanotte si digiuna.':CALL[r][0]);if(!ok())return;N.sub=of(r).length?'act':'fake';S.q=Math.max(Date.now(),S.q+1);S.A={}}
+  if(N.sub=='act'||N.sub=='result')return render();
+  if(N.sub=='fake'){render();await wait(6000+rnd(5000));if(!ok())return;N.sub='close'}
+  await sayM(CALL[r][1]);if(!ok())return;await wait(2500);if(!ok())return;N.i++;N.sub='open'}}
+function mdone(){const N=S.N,r=N.q[N.i],a=S.A[of(r)[0]],t=a?.t??[],L=x=>S.log.push(`Notte ${S.round}: ${x}`);
+ if(N.sub=='act'){
+  if(r=='veggente'&&t.length){N.sub='result';S.q=Math.max(Date.now(),S.q+1);S.A={};return render()}
+  if(r=='cupido'&&t.length==2){S.lovers=t;L(`Cupido fa innamorare ${list(t.map(nm))}.`)}
+  if(r=='guardia'){N.guard=S.lastGuard=t[0]??null;if(t.length)L(`la Guardia protegge ${nm(t[0])}.`)}
+  if(r=='lupo'&&!(S.round==1&&S.opt.peace)){const c={};for(const w of of('lupo')){const x=S.A[w]?.t[0];if(x!=null)c[x]=(c[x]||0)+1}const m=Math.max(0,...Object.values(c)),b=Object.keys(c).filter(x=>c[x]==m);if(b.length){N.wolf=+one(b);L(`i lupi scelgono ${nm(N.wolf)}.`)}}
+  if(r=='strega'){if(a?.s&&S.heal){N.healed=true;S.heal=false;L(`la Strega salva ${nm(N.wolf)}.`)}if(t.length&&S.poison){N.pois=t[0];S.poison=false;L(`la Strega avvelena ${nm(t[0])}.`)}}}
+ N.sub='close';mrun()}
 function mVote(){announce('Basta parole.|È ora di votare. Scegliete sul vostro telefono.');S.T=null;to('vote')}
 function count(){S.V={};S.votes=[];let no=0;for(const i of al()){const t=S.A[i]?.t[0];S.votes.push([i,t??-1]);if(t==null)no++;else S.V[t]=(S.V[t]||0)+1}
  const r=rank();if(!r.length||no>r[0][1])return burn(null);
@@ -452,7 +463,7 @@ function homeM(){const t='<h1>Lupus in Fabula</h1><p>Un villaggio, qualche lupo,
  return scene(0,t)+`<div class="wrap stage">${b}</div>`}
 const faceM=()=>{if(!hold?.on)return`<button class="card back" id="card">${BACK}Tieni premuto</button>`;const q=R[W.r];return`<button class="card" id="card">${pic(W.r)}<span class="big">${q.n}</span><span style="padding:0 8px 8px;font-weight:500;line-height:1.25;font-size:15px">${W.inf.length?W.inf.map(esc).join('<br>'):q.d}</span></button>`};
 const ballots=()=>`<div>${Object.entries(W.vt.reduce((o,[a,b])=>{(o[b]=o[b]||[]).push(W.n[a]);return o},{})).sort((a,b)=>b[1].length-a[1].length).map(([t,v])=>`<div class="vote"><span>${t<0?'Nessuno':esc(W.n[t])}<br><small class="soft" style="font-weight:500">${esc(list(v))}</small></span><div class="st"><span>${v.length}</span></div></div>`).join('')}</div>`;
-function askM(){const a=W.ask,s=C.sel||[],m=a.m||1,ok=s.length==m||(a.z&&!s.length);
+function askM(){if(W.ask.k=='ack')return`<p class="line">${esc(W.ask.t)}</p>${W.ask.d?`<p>${esc(W.ask.d)}</p>`:''}${W.ok?'<p><b>Fatto.</b></p>':btn('mready','Ho visto','','go')}`;const a=W.ask,s=C.sel||[],m=a.m||1,ok=s.length==m||(a.z&&!s.length);
  const lab=[C.save&&(a.hl||`Salva ${esc(a.h)}`),s.length?`${a.b} ${esc(list(s.map(i=>W.n[i])))}`:C.save?'':a.z||(m>1?'Scegli due persone':'Scegli una persona')].filter(Boolean).join(', ');
  const locked=W.ok&&a.lock,same=W.ok&&!C.dirty;
  return`<h2>${a.t}</h2>${a.d?`<p>${esc(a.d)}</p>`:''}${locked?'':`${a.h?`<div class="grid">${btn('msave',a.hl||`Salva ${esc(a.h)}`,'','',`aria-pressed="${!!C.save}"`)}</div>`:''}<div class="grid">${a.o.map(i=>btn('msel',esc(W.n[i]),i,'',`aria-pressed="${s.includes(i)}"`)).join('')}</div>`}${same?`<p><b>Scelta inviata.</b>${locked?'':' Puoi cambiarla finché gli altri scelgono.'}</p>`:btn('msend',C.sent&&!W.ok?'Invio…':lab,'','go',ok&&!(C.sent&&!W.ok)?'':'disabled')}`}
@@ -461,15 +472,17 @@ function gameM(){const w=W,H=net.role=='host',alive=w.me<0||w.a[w.me]=='1',live=
  const wait=w.miss?`<p class="soft">${w.miss==1?'Manca una persona':`Mancano ${w.miss} persone`} su ${w.tot}.</p>`:'',note=w.inf?.length?`<p><b>${w.inf.map(esc).join('<br>')}</b></p>`:'',host=`<p class="soft">Decide ${esc(w.h)} quando andare avanti.</p>`;
  let b='';
  if(w.ph=='card')b=`<h2>${w.me<0?'Ognuno guarda la sua carta':esc(w.n[w.me])+', questa è la tua carta'}</h2>${w.me<0?'':`<p>Tieni premuto per vederla. Quando lasci, si copre.</p>${faceM()}${w.ok?'<p><b>Fatto.</b> Appena tutti hanno guardato, cala la notte.</p>':btn('mcard',hold.ok?'Ho visto la mia carta':'Prima guarda la carta','','go',hold.ok?'':'disabled')}`}${wait}`;
- if(w.ph=='mnight')b=(w.me>=0&&alive?`<p class="soft">Notte ${w.rd}</p>${note}${w.ask?askM():''}`:`<p class="line">${esc(w.tx)}</p>${w.me>=0?'<p>Sei fuori gioco: guarda in silenzio.</p>':''}`)+wait;
- if(w.ph=='dead')b=`<p class="line">${esc(w.tx)}</p>${w.dl.length?`<div class="fall">${w.dl.map((i,j)=>tag(i,w.rl?.[j])).join('')}</div>`:''}${w.dl.includes(w.me)?'<p><b>Sei fuori gioco.</b> Da ora non parlare più della partita.</p>':''}${w.vt?'<h3>Chi ha votato chi</h3>'+ballots():''}${H?btn('mnext','Continua','','go'):host}`;
+ if(w.ph=='mnight'&&H&&paused)return scene(1)+`<div class="wrap stage"><h2>Notte ${w.rd} in pausa</h2><p>Dì a tutti di chiudere gli occhi, tocca il pulsante e chiudi i tuoi. La voce riprende da dove era rimasta.</p>${btn('mresume','Riprendi la notte','','go')}</div>`;
+ if(w.ph=='mnight'&&!w.ask)return`<div class="buio"><button class="menu" id="menu" data-a="menu">Menu</button>${alertsM()}<p class="line">${w.me>=0&&alive?'Occhi chiusi':esc(w.tx)}</p><p>${w.me>=0&&alive?'Aprili solo quando la voce chiama il tuo ruolo.':w.me>=0?'Sei fuori gioco: puoi guardare, ma in silenzio.':''}</p></div>`;
+ if(w.ph=='mnight')return scene(1)+`<div class="wrap stage">${alertsM()}${askM()}${wait}</div>`;
+ if(w.ph=='dead')b=`<p class="line">${esc(w.tx)}</p>${w.dl.length?`<div class="fall">${w.dl.map((i,j)=>tag(i,w.rl?.[j])).join('')}</div>`:''}${w.dl.includes(w.me)?'<p><b>Sei fuori gioco.</b> Da ora non parlare più della partita.</p>':''}${w.cu?'<p><b>Cupido ha colpito.</b> Guardate tutti la vostra carta, qui sotto: c’è scritto se siete innamorati.</p>':''}${w.vt?'<h3>Chi ha votato chi</h3>'+ballots():''}${H?btn('mnext','Continua','','go'):host}`;
  if(w.ph=='hunter')b=`<p class="line">${esc(w.tx)}</p>${w.ask?askM():''}`;
  if(w.ph=='day')b=`<h2>Giorno ${w.rd}: discutete</h2><div class="clock" id="clock" role="timer">${mmss(leftM())}</div>${w.ask?(w.ok?'<p><b>Sei pronto a votare.</b></p>':btn('mready','Sono pronto a votare','','go')):w.me>=0?'<p>Sei fuori gioco: ascolta e non parlare.</p>':''}${H?`<div class="row">${btn('pause',w.T.run?'Pausa':'Riprendi','','x')}${btn('plus','+1 minuto','','x')}${btn('mvote','Votate ora','','x')}</div>`:''}<p class="soft">Si vota allo scadere del tempo o quando sono pronti tutti.</p>`;
  if(w.ph=='vote'||w.ph=='ballot')b=(w.vt?'<h3>Il primo voto</h3>'+ballots():'')+(w.ask?askM():`<h2>${w.ph=='vote'?'Il villaggio vota':'Ballottaggio'}</h2>${w.me>=0?'<p>Chi è fuori gioco non vota.</p>':''}`)+wait;
  if(w.ph=='end'){const win=i=>w.w=='amanti'?w.lo.includes(i):R[w.rl[i]].t==w.w,ix=w.n.map((_,i)=>i),A=ix.filter(win),L=ix.filter(i=>!win(i));
   b=`${w.me>=0?`<p class="line">${win(w.me)?'Hai vinto.':'Hai perso.'}</p>`:''}${A.length?`<h3>Hanno vinto</h3><div class="fall">${A.map(i=>tag(i,w.rl[i])).join('')}</div>`:''}${L.length?`<h3>Hanno perso</h3><div class="fall">${L.map(i=>tag(i,w.rl[i],'out')).join('')}</div>`:''}${H?btn('mlobby','Torna al tavolo per un’altra partita','','go'):host}${w.log?.length?`<h3>Com’è andata</h3><ol>${w.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:''}`}
  else{if(H&&w.miss&&w.ph!='day')b+=btn('mskip',C.sure?'Sì, vai avanti senza aspettare':'Non aspettare chi manca','','txt');
-  if(['day','dead','vote','ballot','mnight','hunter'].includes(w.ph)){b+=`<p><b>In vita (${live.length}):</b> ${esc(list(live))}.</p>${out.length?`<p class="soft"><b>Fuori gioco:</b> ${esc(list(out.map(([n,i])=>n+(w.rd2?.[i]?` (${R[w.rd2[i]].n})`:''))))}.</p>`:''}`;if(w.me>=0&&alive)b+=faceM()}}
+  if(['day','dead','vote','ballot','mnight','hunter'].includes(w.ph)){b+=`<p><b>In vita (${live.length}):</b> ${esc(list(live))}.</p>${out.length?`<p class="soft"><b>Fuori gioco:</b> ${esc(list(out.map(([n,i])=>n+(w.rd2?.[i]?` (${R[w.rd2[i]].n})`:''))))}.</p>`:''}`;if(w.me>=0&&(alive||w.cu))b+=faceM()}}
  return(w.ph=='end'?scene(0,`<h1>${WIN[w.w][0]}</h1><p>${WIN[w.w][1]}</p>`):scene(1))+`<div class="wrap stage">${alertsM()}${b}</div>`}
 const leftM=()=>net.role=='host'?left():W.T.run?Math.max(0,W.T.left-(Date.now()-net.off-W.T.at)/1000):W.T.left;
 function alertsM(){const o=[];if(!net.room||!net.up)o.push('Connessione persa: provo a ricollegarmi.');
@@ -486,7 +499,7 @@ function renderM(){const id=document.activeElement?.id;let h;
  else h=gameM();
  const ph=net.role?W?.ph:'';document.body.className=['dead','hunter','day','vote','ballot'].includes(ph)||ph=='end'&&W.w=='villaggio'?'day':'';
  app.innerHTML=h;if(id&&app.contains($(id)))$(id).focus({preventScroll:true});if(S.multi){save();sync()}}
-function menuM(){const H=net.role=='host',g=H?S.phase!='setup':W?.r;$('dl').innerHTML=`<h2>Menu</h2>${H?btn('talk',S.opt.talk?'Zittisci il narratore':'Fai parlare il narratore'):''}${g?btn('roles','Ruoli in partita'):''}${H?(g?btn('mquit','Termina la partita'):btn('closeTable','Chiudi il tavolo')):btn('leave','Esci dal tavolo')}${btn('close','Chiudi','','go')}`;dlg.open||dlg.showModal()}
+function menuM(){const H=net.role=='host',g=H?S.phase!='setup':W?.r;$('dl').innerHTML=`<h2>Menu</h2>${H&&S.phase=='mnight'?btn('mjump','Salta chi non risponde'):''}${H?btn('talk',S.opt.talk?'Zittisci il narratore':'Fai parlare il narratore'):''}${g?btn('roles','Ruoli in partita'):''}${H?(g?btn('mquit','Termina la partita'):btn('closeTable','Chiudi il tavolo')):btn('leave','Esci dal tavolo')}${btn('close','Chiudi','','go')}`;dlg.open||dlg.showModal()}
 const AM={
  async share(){try{if(navigator.share)return await navigator.share({title:'Lupus in Fabula',text:'Si gioca a Lupus in Fabula. Entra da qui:',url:net.link})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(net.link);net.copied='Link copiato'}catch{net.copied='Copia questo link: '+esc(net.link)}render();setTimeout(()=>{net.copied='';if(S.phase=='setup')render()},9000)},
  one(){S.single=true;S.multi=false;S.names=S.solo||[];render();scrollTo(0,0)},
@@ -499,12 +512,14 @@ const AM={
  msave(){C.save=!C.save;C.dirty=true;C.sent=false;render()},
  msend(){C.dirty=false;send({t:[...C.sel],s:C.save})},
  mnext(){proceed()},mvote(){mVote()},
+ mresume(){paused=false;windOn();awake();mrun()},
+ mjump(){dlg.close();if(['act','result'].includes(S.N?.sub))mdone()},
  mskip(){if(C.sure)onward();else{C.sure=true;render()}},
  back(v){const i=v.indexOf('|');S.P[+v.slice(0,i)].k=v.slice(i+1);render()},
  mlobby(){quiet();S.phase='setup';S.roster=[];W=null;hear();render();scrollTo(0,0)},
  mquit(){$('dl').innerHTML=`<h2>Terminare la partita?</h2><p>Tornate tutti al tavolo.</p>${btn('mstop','Termina','','go')}${btn('close','Continua a giocare')}`},
  mstop(){dlg.close();windOff();AM.mlobby()},
- talk(){S.opt.talk=!S.opt.talk;if(!S.opt.talk)quiet();dlg.close();render()}};
+ talk(){S.opt.talk=!S.opt.talk;if(!S.opt.talk)quiet();dlg.close();if(S.phase=='mnight'&&!paused)mrun();else render()}};
 document.addEventListener('input',e=>{if(e.target.id=='myname'){net.name=e.target.value;for(const b of app.querySelectorAll('[data-a=join],[data-a=open]'))b.disabled=!net.name.trim()}if(e.target.id=='play')net.play=e.target.checked});
 setInterval(()=>{const c=$('clock');if(net.role=='guest'&&W?.ph=='day'&&c)c.textContent=mmss(leftM())},300);
 
@@ -564,7 +579,7 @@ setInterval(()=>{if(S.phase!='day'||!S.T?.run)return;const l=left(),c=$('clock')
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(S.phase=='setup'&&!$('name')?.value)render()};
 function start(d){let o=d?.phase?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(o?.phase&&(o.multi||V[o.phase])){const op=S.opt;S=o;S.opt={...op,...o.opt};if(!canSpeak)S.opt.me=true;if(!S.multi&&S.phase!='setup')S.single=true}
- if(S.phase=='night')paused=true;render();connect()}
+ if(S.phase=='mnight'&&!S.N?.q)S.phase='setup';if(S.phase=='night'||S.phase=='mnight')paused=true;render();connect()}
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
 }
 </script></body></html>

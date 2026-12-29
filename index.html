@@ -67,8 +67,55 @@ dialog::backdrop{background:#1a0a1dcc}dialog>div{display:grid;gap:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .inv{display:grid;grid-template-columns:148px minmax(0,1fr);gap:16px;align-items:center}.inv svg{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.inv div{display:grid;gap:10px}
 .buio{min-height:100vh;display:grid;align-content:center;gap:14px;padding:72px 24px;text-align:center;background:#0b040d;color:#a58aa3;position:relative}.buio p{margin:auto}.buio .menu{background:#1d0f21;color:#c9b0c6;right:auto;left:12px}
+
+/* Animazioni. --e, --r e --n sono i ms già passati da: cambio schermata, cambio giorno/notte, apertura.
+   Come ritardi negativi fanno proseguire il movimento anche quando la pagina si ridisegna. */
+body{transition:background-color .9s}
+button{transition:transform .12s,background-color .2s}button:active:not(:disabled):not(.card){transform:scale(.96)}
+svg .a{transform-box:fill-box;transform-origin:center}
+.moon{animation:rise 1.6s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--r)*-1ms)}
+.star{animation:tw 3.4s ease-in-out infinite;animation-delay:calc(var(--n)*-1ms - var(--i)*470ms)}
+.cloud{animation:drift 70s linear infinite;animation-delay:calc(var(--n)*-1ms - var(--i)*23s)}
+.bat{animation:fly 19s linear infinite;animation-delay:calc(var(--n)*-1ms - var(--i)*2.1s)}
+.wing{animation:flap .28s ease-in-out infinite alternate}
+.smoke{animation:puff 5s ease-out infinite;animation-delay:calc(var(--n)*-1ms - var(--i)*1.6s)}
+.lit{animation:lamp 4.3s ease-in-out infinite;animation-delay:calc(var(--n)*-1ms - var(--i)*900ms)}
+svg .wolf{transform-origin:35% 100%;animation:howl 9s ease-in-out infinite;animation-delay:calc(var(--n)*-1ms)}
+body.day .star,body.day .bat{display:none}
+.scene .t>*,.stage>*,.cols>*{animation:up .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--k,0)*60ms - var(--e)*1ms)}
+.stage>:nth-child(2){--k:1}.stage>:nth-child(3){--k:2}.stage>:nth-child(4){--k:3}.stage>:nth-child(n+5){--k:4}
+.stage>.card{animation:deal .75s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(120ms - var(--e)*1ms)}
+.stage>.card.flip{animation:flip .28s ease-out both}
+.fall .c{position:relative;animation:turn .6s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(350ms + var(--k,0)*160ms - var(--e)*1ms)}
+.fall .c:nth-child(2){--k:1}.fall .c:nth-child(3){--k:2}.fall .c:nth-child(4){--k:3}.fall .c:nth-child(n+5){--k:4}
+.fire{position:absolute;left:0;right:0;top:44px;height:76px;pointer-events:none}.fire svg{width:100%;height:100%;display:block}
+.fire path{transform-box:fill-box;transform-origin:50% 100%;animation:flame .7s ease-in-out infinite alternate;animation-delay:calc(var(--n)*-1ms - var(--i)*190ms)}
+.clock.hot{color:var(--red);animation:beat 1s ease-in-out infinite}
+.buio *{animation:none!important}
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+#fx i{position:absolute;top:-24px;width:10px;height:14px;border-radius:2px 8px;animation:rain var(--d) linear var(--w) both}
+#fx i.up{top:auto;bottom:-16px;width:7px;height:7px;border-radius:50%;animation-name:ember}
+#fx b{position:absolute;inset:0;background:#fff;animation:flash .5s ease-out both}
+@keyframes rise{from{transform:translateY(190px);opacity:.3}}
+@keyframes tw{50%{opacity:.15}}
+@keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(1000px)}}
+@keyframes fly{0%{transform:translate(980px,150px)}28%{transform:translate(420px,40px)}45%,100%{transform:translate(-80px,110px)}}
+@keyframes flap{to{transform:scaleY(.25)}}
+@keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.5}to{transform:translate(26px,-58px) scale(1.9);opacity:0}}
+@keyframes lamp{45%{opacity:1}50%{opacity:.6}55%{opacity:.95}60%{opacity:.7}65%{opacity:1}}
+@keyframes howl{0%,55%,100%{transform:none}65%,85%{transform:rotate(-5deg) scaleY(1.04)}}
+@keyframes up{from{transform:translateY(18px);opacity:0}}
+@keyframes deal{from{transform:translate(60px,-260px) rotate(24deg);opacity:0}}
+@keyframes flip{from{transform:scaleX(0)}}
+@keyframes turn{from{transform:perspective(500px) rotateY(90deg);opacity:0}}
+@keyframes flame{from{transform:scale(1,.72)}to{transform:scale(.92,1.08) skewX(4deg)}}
+@keyframes beat{50%{transform:scale(1.05)}}
+@keyframes rain{to{transform:translate(var(--x),110vh) rotate(720deg)}}
+@keyframes ember{70%{opacity:1}to{transform:translate(var(--x),-105vh);opacity:0}}
+@keyframes flash{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cloud,.bat,.smoke{display:none}}
 </style></head><body>
-<main id="app"></main><div id="snd" hidden></div><dialog id="dlg" aria-label="Menu"><div id="dl"></div></dialog>
+<main id="app"></main><div id="snd" hidden></div><div id="fx" aria-hidden="true"></div><dialog id="dlg" aria-label="Menu"><div id="dl"></div></dialog>
 <script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/rete.js"></script>
 <script>
 {
@@ -118,8 +165,12 @@ const ART={
  lupo:`<path d="M4 150c4-34 24-46 56-46s52 12 56 46z" fill="#2a2430"/><path d="M26 64L20 14l26 22h28l26-22-6 50 10 22-18 6-10 18-16 16-16-16-10-18-18-6z" fill="#5d5566"/><path d="M60 36h14l26-22-6 50 10 22-18 6-10 18-16 16z" fill="#453e4e"/><path d="M27 28l4 24 12-12zM93 28l-4 24-12-12z" fill="#c98a8a"/><path d="M46 78l14-14 14 14-4 26-10 12-10-12z" fill="#d9d0d6"/><path d="M60 64l14 14-4 26-10 12z" fill="#b3a8b2"/><path d="M34 60l18 6-10 6zM86 60l-18 6 10 6z" fill="#ffdc6b"/><circle cx="45" cy="66" r="2.5"/><circle cx="75" cy="66" r="2.5"/><path d="M52 88h16l-8 9z" fill="#1c0b18"/><path d="M48 101l12 4 12-4-4 10-3-5-5 4-5-4-3 5z" fill="#fff"/>`,
  criceto:`<path d="M6 150c2-40 24-52 54-52s52 12 54 52z" fill="#b8692a"/><path d="M36 150c0-26 10-34 24-34s24 8 24 34z" fill="#fff0d8"/><circle cx="30" cy="38" r="14" fill="#b8692a"/><circle cx="90" cy="38" r="14" fill="#b8692a"/><circle cx="30" cy="38" r="7" fill="#f0a9a0"/><circle cx="90" cy="38" r="7" fill="#f0a9a0"/><ellipse cx="60" cy="68" rx="42" ry="38" fill="#e39a4c"/><ellipse cx="38" cy="82" rx="20" ry="17" fill="#fff0d8"/><ellipse cx="82" cy="82" rx="20" ry="17" fill="#fff0d8"/><path d="M60 30q-10 20 0 40 10-20 0-40z" fill="#8f4a1a"/><circle cx="43" cy="60" r="6" fill="#33132f"/><circle cx="77" cy="60" r="6" fill="#33132f"/><circle cx="45" cy="58" r="2" fill="#e23b3f"/><circle cx="79" cy="58" r="2" fill="#e23b3f"/><path d="M54 72h12l-6 7z" fill="#a3242f"/><path d="M53 84h6v14l-6-4zM61 84h6v10l-6 4z" fill="#fff" stroke="#33132f"/>`};
 const pic=r=>`<div class="pic" style="background:${R[r].c}"><svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="60" cy="62" r="54" fill="#fff" opacity=".17"/>${ART[r]}</svg></div>`;
-const house=(x,y,w,h)=>`<path d="M${x} ${y}v${-h}l${w/2} ${-w*.55} ${w/2} ${w*.55}v${h}z" fill="var(--mid)"/><path d="M${x-5} ${y-h+3}l${w/2+5} ${-w*.6} ${w/2+5} ${w*.6}" stroke="var(--near)" stroke-width="5" fill="none"/><rect x="${x+w*.38}" y="${y-h+6}" width="${w*.24}" height="${w*.3}" fill="var(--lit)"/>`;
-const scene=(small,t='')=>`<div class="scene ${small?'s':''}"><svg viewBox="0 0 900 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs><rect width="900" height="400" fill="url(#sk)"/><circle cx="700" cy="165" r="118" fill="var(--moon)"/><g fill="#0001"><circle cx="655" cy="130" r="22"/><circle cx="735" cy="205" r="30"/><circle cx="745" cy="110" r="12"/></g><path d="M0 270q120-70 250-20t260-10 390 0v160H0z" fill="var(--far)"/><path d="M560 400c10-90 70-120 130-138l70-4c60 30 80 70 140 80v62z" fill="var(--mid)"/><path d="M660 268c-4-26 4-48 22-62l8-30-2-28 10 8 26-34 4 6-14 32c4 14 0 24-6 34 8 20 10 46 8 72l12 2v4h-26l-4-34-14 30 6 2v4h-24c-16 0-26-20-10-34-2 12 0 20 4 28z" fill="var(--wolf)"/><path d="M0 330q160-50 330-12t570 22v60H0z" fill="var(--mid)"/>${house(60,352,62,38)}${house(140,350,48,54)}${house(206,354,70,34)}${house(300,350,50,46)}${house(372,358,64,34)}<path d="M154 330v-88l-6 0 16-40 16 40h-6v88z" fill="var(--mid)"/><path d="M0 366q200-34 420-8t480-2v44H0z" fill="var(--near)"/></svg>${t?`<div class="t">${t}</div>`:''}${net.role||S.phase!='setup'?'<button class="menu" id="menu" data-a="menu">Menu</button>':''}</div>`;
+const house=(x,y,w,h)=>`<path d="M${x} ${y}v${-h}l${w/2} ${-w*.55} ${w/2} ${w*.55}v${h}z" fill="var(--mid)"/><path d="M${x-5} ${y-h+3}l${w/2+5} ${-w*.6} ${w/2+5} ${w*.6}" stroke="var(--near)" stroke-width="5" fill="none"/><rect x="${x+w*.38}" y="${y-h+6}" width="${w*.24}" height="${w*.3}" fill="var(--lit)" class="lit" style="--i:${x%7}"/>`;
+const deco=`<g fill="var(--moon)">${[[60,60,2],[150,120,1.5],[230,40,2.5],[330,95,1.5],[410,50,2],[500,130,1.5],[560,45,2],[860,70,2],[40,170,1.5],[290,170,2]].map(([x,y,q],i)=>`<circle class="star" style="--i:${i}" cx="${x}" cy="${y}" r="${q}"/>`).join('')}</g>`,
+ sky=`<g fill="var(--moon)" opacity=".13">${[70,130,30].map((y,i)=>`<g class="cloud" style="--i:${i}"><path d="M20 ${y+30}a22 22 0 0 1 22-24 34 34 0 0 1 62-6 26 26 0 0 1 44 12 16 16 0 0 1 6 18z"/></g>`).join('')}</g><g fill="var(--near)">${[0,1,2].map(i=>`<g class="bat" style="--i:${i}"><path class="a wing" d="M0 ${i*14}q8-12 16-3 3-5 6 0 8-9 16 3-9-3-13 4-3-3-6 2-3-5-6-2-4-7-13-4z"/></g>`).join('')}</g>`,
+ smoke=(x,y)=>[0,1,2].map(i=>`<circle class="a smoke" style="--i:${i}" cx="${x}" cy="${y}" r="7" fill="var(--soft)"/>`).join('');
+const flames=`<div class="fire"><svg viewBox="0 0 120 76" preserveAspectRatio="none" aria-hidden="true"><path style="--i:0" fill="#c4262e" d="M0 76V40q10 10 14-18 14 14 18-14 12 12 20-8 12 14 18 4 8 18 18 4 4 24 14 16 8 14 18 10v42z"/><path style="--i:1" fill="#f0812f" d="M8 76V54q10 4 14-16 12 14 20-10 12 12 18-2 10 16 20 6 6 18 16 12 6 14 16 12v20z"/><path style="--i:2" fill="#ffd36b" d="M22 76V64q8 0 14-14 10 10 22-8 8 14 18 8 8 14 20 12v14z"/></svg></div>`;
+const scene=(small,t='')=>`<div class="scene ${small?'s':''}"><svg viewBox="0 0 900 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs><rect width="900" height="400" fill="url(#sk)"/>${deco}<g class="a moon"><circle cx="700" cy="165" r="118" fill="var(--moon)"/><g fill="#0001"><circle cx="655" cy="130" r="22"/><circle cx="735" cy="205" r="30"/><circle cx="745" cy="110" r="12"/></g></g>${sky}<path d="M0 270q120-70 250-20t260-10 390 0v160H0z" fill="var(--far)"/><path d="M560 400c10-90 70-120 130-138l70-4c60 30 80 70 140 80v62z" fill="var(--mid)"/><path class="a wolf" d="M660 268c-4-26 4-48 22-62l8-30-2-28 10 8 26-34 4 6-14 32c4 14 0 24-6 34 8 20 10 46 8 72l12 2v4h-26l-4-34-14 30 6 2v4h-24c-16 0-26-20-10-34-2 12 0 20 4 28z" fill="var(--wolf)"/><path d="M0 330q160-50 330-12t570 22v60H0z" fill="var(--mid)"/>${smoke(100,290)}${smoke(262,296)}${smoke(404,302)}${house(60,352,62,38)}${house(140,350,48,54)}${house(206,354,70,34)}${house(300,350,50,46)}${house(372,358,64,34)}<path d="M154 330v-88l-6 0 16-40 16 40h-6v88z" fill="var(--mid)"/><path d="M0 366q200-34 420-8t480-2v44H0z" fill="var(--near)"/></svg>${t?`<div class="t">${t}</div>`:''}${net.role||S.phase!='setup'?'<button class="menu" id="menu" data-a="menu">Menu</button>':''}</div>`;
 const BACK='<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#f6e7c8"/><path d="M30 60L26 18l22 18h24l22-18-4 42 8 18-16 6-22 30-22-30-16-6z" fill="#33132f"/><path d="M38 58l16 6-9 5zM82 58l-16 6 9 5z" fill="#e23b3f"/></svg>';
 
 /* ---------- Stato ---------- */
@@ -263,7 +314,7 @@ const rank=()=>{const c=S.phase=='ballot'?S.B:al();return c.map(i=>[i,S.V[i]||0]
 /* ---------- Schermate ---------- */
 const btn=(a,t,v='',c='',x='')=>`<button id="b-${a}-${v}" data-a="${a}" data-v="${v}" class="${c}" ${x}>${t}</button>`;
 const pick=(ids,sel,a='sel')=>`<div class="grid">${ids.map(i=>btn(a,esc(nm(i)),i,'',`aria-pressed="${sel.includes(i)}"`)).join('')}</div>`;
-const tag=(i,role,x='')=>`<div class="c ${x}">${role?pic(S.P[i].r):`<div class="pic" style="background:#a3242f">${BACK}</div>`}${esc(nm(i))}${role?`<small>${R[S.P[i].r].n}</small>`:''}</div>`;
+const tag=(i,role,x='',f)=>`<div class="c ${x}">${f?flames:''}${role?pic(S.P[i].r):`<div class="pic" style="background:#a3242f">${BACK}</div>`}${esc(nm(i))}${role?`<small>${R[S.P[i].r].n}</small>`:''}</div>`;
 const V={
 setup(){const M=S.multi;const n=S.names.length,s=special(),c=Math.max(0,n-s),pb=problem(),tm={};
  for(const k in S.counts)tm[R[k].t]=(tm[R[k].t]||0)+S.counts[k];tm.villaggio=(tm.villaggio||0)+c;
@@ -298,7 +349,7 @@ night(){const N=S.N,r=N.q[N.i],top=scene(1);
  else if(!N.sleep&&N.sub=='result')b=verdict(N.seen,'è')+btn('nok','Ho capito','','go');
  else if(!N.sleep&&N.sub=='fake')b='<p class="soft">Chi ha gli occhi chiusi non deve guardare.</p>';
  return top+`<div class="wrap stage"><p class="line" aria-live="off">${esc(line)}</p>${mute&&!S.opt.me?'<p class="warn">'+voiceTip()+'</p>':''}${b}</div>`},
-dead(){const D=S.D,n=D.next=='night'&&!S.hunt.length;return scene(1)+`<div class="wrap stage"><p class="line">${esc(plain(D.tx))}</p>${D.list.length?`<div class="fall">${D.list.map(i=>tag(i,S.opt.reveal||S.win)).join('')}</div><p>Chi è morto non parla più fino alla fine della partita.</p>`:''}${n&&!winner()?'<p>Telefono al centro: sta per calare la notte.</p>':''}${btn('next',n&&!winner()?'Cala la notte':'Continua','','go')}</div>`},
+dead(){const D=S.D,n=D.next=='night'&&!S.hunt.length;return scene(1)+`<div class="wrap stage"><p class="line">${esc(plain(D.tx))}</p>${D.list.length?`<div class="fall">${D.list.map((i,j)=>tag(i,S.opt.reveal||S.win,'',D.k=='burn'&&!j)).join('')}</div><p>Chi è morto non parla più fino alla fine della partita.</p>`:''}${n&&!winner()?'<p>Telefono al centro: sta per calare la notte.</p>':''}${btn('next',n&&!winner()?'Cala la notte':'Continua','','go')}</div>`},
 hunter(){const i=S.hunt[0];return scene(1)+`<div class="wrap stage"><p class="line">${esc(nm(i))} era il Cacciatore. Chi porti con te?</p>${pick(al(),S.sel==null?[]:[S.sel],'hsel')}${btn('shoot',S.sel==null?'Non sparare':'Spara a '+esc(nm(S.sel)),'','go')}</div>`},
 day(){const d=S.P.map((_,i)=>i).filter(i=>!S.P[i].alive);return scene(1)+`<div class="wrap stage"><h2>Giorno ${S.round}: discutete</h2><div class="clock" id="clock" role="timer">${mmss(left())}</div><div class="row">${btn('pause',S.T.run?'Pausa':'Riprendi','','x')}${btn('plus','+1 minuto','','x')}</div>${btn('vote','Passa al voto','','go')}<p><b>In vita (${al().length}):</b> ${esc(list(al().map(nm)))}.</p>${d.length?`<p class="soft"><b>Fuori gioco:</b> ${esc(list(d.map(i=>nm(i)+(S.opt.reveal?` (${R[S.P[i].r].n})`:''))))}.</p>`:''}</div>`},
 vote(){return tally('Si vota','Al tre, ognuno indica una persona. Segnate quanti voti prende ciascuno.',al())},
@@ -320,8 +371,19 @@ function tally(t,p,c){const tot=Object.values(S.V).reduce((a,b)=>a+b,0),n=al().l
  else a=tie?'<p><b>Parità.</b> Rivotate, oppure oggi non brucia nessuno.</p>':btn('burn',`Al rogo ${esc(nm(r[0][0]))}`,r[0][0],'go');
  return scene(1)+`<div class="wrap stage"><h2>${t}</h2><p>${p}</p><div>${c.map(i=>`<div class="vote"><span>${esc(nm(i))}</span><div class="st">${btn('vm','−',i,'',`aria-label="Togli un voto a ${esc(nm(i))}" ${S.V[i]?'':'disabled'}`)}<span>${S.V[i]||0}</span>${btn('vp','+',i,'',`aria-label="Voto a ${esc(nm(i))}" ${tot>=n?'disabled':''}`)}</div></div>`).join('')}</div><p class="soft">${tot} voti su ${n}.</p>${a}<div class="row">${btn('clear','Azzera i voti','','x',tot?'':'disabled')}${btn('burn','Nessuno al rogo','','x')}</div></div>`}
 
+/* disegna la schermata e fa partire gli effetti solo quando cambia davvero */
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),beat={k:'',e:0,r:0,day:null};
+function paint(h,k,kind){const n=performance.now(),d=document.body.className,fresh=k!=beat.k;if(fresh)Object.assign(beat,{k,e:n});if(d!=beat.day)Object.assign(beat,{day:d,r:n});
+ for(const[p,v]of[['--e',n-beat.e],['--r',n-beat.r],['--n',n]])app.style.setProperty(p,Math.round(v));
+ app.innerHTML=h;if(fresh)fx(kind)}
+function fx(kind){const f=$('fx');f.textContent='';if(!kind||calm.matches)return;
+ if(kind=='shot'){f.innerHTML='<b></b>';app.animate([0,-9,8,-6,4,0].map(x=>({transform:`translateX(${x}px)`})),380);return}
+ const up=kind=='burn'||kind=='lupi',c={burn:['#f0812f','#ffd36b','#e23b3f'],lupi:['#e23b3f','#a3242f','#f0812f']}[kind]||['#e23b3f','#ffcf7a','#8fb25a','#f6ecdc','#d9738a'];
+ f.innerHTML=Array.from({length:36},(_,i)=>`<i class="${up?'up':''}" style="left:${Math.random()*100}%;background:${c[i%c.length]};--x:${Math.random()*120-60}px;--d:${2.6+Math.random()*2.6}s;--w:${Math.random()*1.8}s"></i>`).join('');
+ const m=f.firstChild;setTimeout(()=>{if(f.firstChild==m)f.textContent=''},7500)}
+const fxKind=(ph,k,w)=>ph=='dead'?({burn:'burn',shot:'shot'})[k]:ph=='end'?w:'';
 function render(){if(net.role=='guest'||S.multi&&S.phase!='setup'||!S.single&&!S.multi)return renderM();const id=document.activeElement?.id;document.body.className=['dead','hunter','day','vote','ballot','lovers'].includes(S.phase)||S.phase=='end'&&S.win=='villaggio'?'day':'';
- app.innerHTML=V[S.phase]();if(id&&app.contains($(id)))$(id).focus({preventScroll:true});save();if(S.multi)sync()}
+ paint(V[S.phase](),[S.phase,S.round,S.N?.i,S.N?.sub,S.N?.sleep,paused,hold?.i].join(),fxKind(S.phase,S.D?.list.length&&S.D.k,S.win));if(id&&app.contains($(id)))$(id).focus({preventScroll:true});save();if(S.multi)sync()}
 
 /* ---------- Ognuno dal suo telefono ----------
  Il telefono di chi ospita tiene lo stato S e fa da arbitro. A ciascuno manda solo la sua
@@ -412,7 +474,7 @@ function viewFor(i,full){const v={ph:S.phase,h:net.name,rd:S.round,c:{},me:i};
  if(S.phase=='hunter')v.tx=`${nm(S.hunt[0])} era il Cacciatore. Ha ancora un colpo.`;
  if(S.phase=='mnight')v.tx=line||'È notte.';
  if(S.phase=='ballot'||S.phase=='dead'&&S.D.k=='burn')v.vt=S.votes;
- if(S.phase=='dead'){v.tx=plain(S.D.tx);v.dl=S.D.list;if(S.opt.reveal)v.rl=S.D.list.map(x=>S.P[x].r)}
+ if(S.phase=='dead'){v.tx=plain(S.D.tx);v.dl=S.D.list;v.dk=S.D.k;if(S.opt.reveal)v.rl=S.D.list.map(x=>S.P[x].r)}
  if(S.opt.reveal)v.rd2=S.P.map(x=>x.alive?0:x.r);
  if(S.phase=='end'){v.w=S.win;v.rl=S.P.map(x=>x.r);v.lo=S.lovers;let t=0;v.log=full?S.log:S.log.filter(l=>(t+=l.length)<1100)}
  return v}
@@ -468,14 +530,14 @@ function askM(){if(W.ask.k=='ack')return`<p class="line">${esc(W.ask.t)}</p>${W.
  const locked=W.ok&&a.lock,same=W.ok&&!C.dirty;
  return`<h2>${a.t}</h2>${a.d?`<p>${esc(a.d)}</p>`:''}${locked?'':`${a.h?`<div class="grid">${btn('msave',a.hl||`Salva ${esc(a.h)}`,'','',`aria-pressed="${!!C.save}"`)}</div>`:''}<div class="grid">${a.o.map(i=>btn('msel',esc(W.n[i]),i,'',`aria-pressed="${s.includes(i)}"`)).join('')}</div>`}${same?`<p><b>Scelta inviata.</b>${locked?'':' Puoi cambiarla finché gli altri scelgono.'}</p>`:btn('msend',C.sent&&!W.ok?'Invio…':lab,'','go',ok&&!(C.sent&&!W.ok)?'':'disabled')}`}
 function gameM(){const w=W,H=net.role=='host',alive=w.me<0||w.a[w.me]=='1',live=w.n.filter((_,i)=>w.a?.[i]=='1'),out=w.n.map((n,i)=>[n,i]).filter(x=>w.a?.[x[1]]=='0');
- const tag=(i,r,x='')=>`<div class="c ${x}">${r?pic(r):`<div class="pic" style="background:#a3242f">${BACK}</div>`}${esc(w.n[i])}${r?`<small>${R[r].n}</small>`:''}</div>`;
+ const tag=(i,r,x='',f)=>`<div class="c ${x}">${f?flames:''}${r?pic(r):`<div class="pic" style="background:#a3242f">${BACK}</div>`}${esc(w.n[i])}${r?`<small>${R[r].n}</small>`:''}</div>`;
  const wait=w.miss?`<p class="soft">${w.miss==1?'Manca una persona':`Mancano ${w.miss} persone`} su ${w.tot}.</p>`:'',note=w.inf?.length?`<p><b>${w.inf.map(esc).join('<br>')}</b></p>`:'',host=`<p class="soft">Decide ${esc(w.h)} quando andare avanti.</p>`;
  let b='';
  if(w.ph=='card')b=`<h2>${w.me<0?'Ognuno guarda la sua carta':esc(w.n[w.me])+', questa è la tua carta'}</h2>${w.me<0?'':`<p>Tieni premuto per vederla. Quando lasci, si copre.</p>${faceM()}${w.ok?'<p><b>Fatto.</b> Appena tutti hanno guardato, cala la notte.</p>':btn('mcard',hold.ok?'Ho visto la mia carta':'Prima guarda la carta','','go',hold.ok?'':'disabled')}`}${wait}`;
  if(w.ph=='mnight'&&H&&paused)return scene(1)+`<div class="wrap stage"><h2>Notte ${w.rd} in pausa</h2><p>Dì a tutti di chiudere gli occhi, tocca il pulsante e chiudi i tuoi. La voce riprende da dove era rimasta.</p>${btn('mresume','Riprendi la notte','','go')}</div>`;
  if(w.ph=='mnight'&&!w.ask)return`<div class="buio"><button class="menu" id="menu" data-a="menu">Menu</button>${alertsM()}<p class="line">${w.me>=0&&alive?'Occhi chiusi':esc(w.tx)}</p><p>${w.me>=0&&alive?'Aprili solo quando la voce chiama il tuo ruolo.':w.me>=0?'Sei fuori gioco: puoi guardare, ma in silenzio.':''}</p></div>`;
  if(w.ph=='mnight')return scene(1)+`<div class="wrap stage">${alertsM()}${askM()}${wait}</div>`;
- if(w.ph=='dead')b=`<p class="line">${esc(w.tx)}</p>${w.dl.length?`<div class="fall">${w.dl.map((i,j)=>tag(i,w.rl?.[j])).join('')}</div>`:''}${w.dl.includes(w.me)?'<p><b>Sei fuori gioco.</b> Da ora non parlare più della partita.</p>':''}${w.cu?'<p><b>Cupido ha colpito.</b> Guardate tutti la vostra carta, qui sotto: c’è scritto se siete innamorati.</p>':''}${w.vt?'<h3>Chi ha votato chi</h3>'+ballots():''}${H?btn('mnext','Continua','','go'):host}`;
+ if(w.ph=='dead')b=`<p class="line">${esc(w.tx)}</p>${w.dl.length?`<div class="fall">${w.dl.map((i,j)=>tag(i,w.rl?.[j],'',w.dk=='burn'&&!j)).join('')}</div>`:''}${w.dl.includes(w.me)?'<p><b>Sei fuori gioco.</b> Da ora non parlare più della partita.</p>':''}${w.cu?'<p><b>Cupido ha colpito.</b> Guardate tutti la vostra carta, qui sotto: c’è scritto se siete innamorati.</p>':''}${w.vt?'<h3>Chi ha votato chi</h3>'+ballots():''}${H?btn('mnext','Continua','','go'):host}`;
  if(w.ph=='hunter')b=`<p class="line">${esc(w.tx)}</p>${w.ask?askM():''}`;
  if(w.ph=='day')b=`<h2>Giorno ${w.rd}: discutete</h2><div class="clock" id="clock" role="timer">${mmss(leftM())}</div>${w.ask?(w.ok?'<p><b>Sei pronto a votare.</b></p>':btn('mready','Sono pronto a votare','','go')):w.me>=0?'<p>Sei fuori gioco: ascolta e non parlare.</p>':''}${H?`<div class="row">${btn('pause',w.T.run?'Pausa':'Riprendi','','x')}${btn('plus','+1 minuto','','x')}${btn('mvote','Votate ora','','x')}</div>`:''}<p class="soft">Si vota allo scadere del tempo o quando sono pronti tutti.</p>`;
  if(w.ph=='vote'||w.ph=='ballot')b=(w.vt?'<h3>Il primo voto</h3>'+ballots():'')+(w.ask?askM():`<h2>${w.ph=='vote'?'Il villaggio vota':'Ballottaggio'}</h2>${w.me>=0?'<p>Chi è fuori gioco non vota.</p>':''}`)+wait;
@@ -498,7 +560,7 @@ function renderM(){const id=document.activeElement?.id;let h;
  else if(!W||W.ph=='lobby'||W.ph=='late')h=scene(1)+`<div class="wrap stage">${W||!net.host?net.host||W?alertsM():'':''}<h2>${W?.ph=='late'?'C’è una partita in corso':W?'Sei al tavolo, '+esc(net.name):'Busso alla porta…'}</h2><p>${W?.ph=='late'?'Entri alla prossima. Resta su questa pagina.':W?`Appena ci siete tutti, ${esc(W.h)} estrae le carte.`:net.host?'Un attimo.':'Il tavolo non è ancora aperto, o chi ospita non è collegato. Resta qui: entri da solo appena apre.'}</p>${W?.n?`<ul class="names">${W.n.map(x=>`<li style="padding:11px 14px">${esc(x)}</li>`).join('')}</ul>`:''}</div>`;
  else h=gameM();
  const ph=net.role?W?.ph:'';document.body.className=['dead','hunter','day','vote','ballot'].includes(ph)||ph=='end'&&W.w=='villaggio'?'day':'';
- app.innerHTML=h;if(id&&app.contains($(id)))$(id).focus({preventScroll:true});if(S.multi){save();sync()}}
+ paint(h,net.role?[W?.ph,W?.q,W?.ask?.t,W?.ph=='mnight'&&paused].join():'home',net.role?fxKind(W?.ph,W?.dl?.length&&W.dk,W?.w):'');if(id&&app.contains($(id)))$(id).focus({preventScroll:true});if(S.multi){save();sync()}}
 function menuM(){const H=net.role=='host',g=H?S.phase!='setup':W?.r;$('dl').innerHTML=`<h2>Menu</h2>${H&&S.phase=='mnight'?btn('mjump','Salta chi non risponde'):''}${H?btn('talk',S.opt.talk?'Zittisci il narratore':'Fai parlare il narratore'):''}${g?btn('roles','Ruoli in partita'):''}${H?(g?btn('mquit','Termina la partita'):btn('closeTable','Chiudi il tavolo')):btn('leave','Esci dal tavolo')}${btn('close','Chiudi','','go')}`;dlg.open||dlg.showModal()}
 const AM={
  async share(){try{if(navigator.share)return await navigator.share({title:'Lupus in Fabula',text:'Si gioca a Lupus in Fabula. Entra da qui:',url:net.link})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(net.link);net.copied='Link copiato'}catch{net.copied='Copia questo link: '+esc(net.link)}render();setTimeout(()=>{net.copied='';if(S.phase=='setup')render()},9000)},
@@ -521,7 +583,7 @@ const AM={
  mstop(){dlg.close();windOff();AM.mlobby()},
  talk(){S.opt.talk=!S.opt.talk;if(!S.opt.talk)quiet();dlg.close();if(S.phase=='mnight'&&!paused)mrun();else render()}};
 document.addEventListener('input',e=>{if(e.target.id=='myname'){net.name=e.target.value;for(const b of app.querySelectorAll('[data-a=join],[data-a=open]'))b.disabled=!net.name.trim()}if(e.target.id=='play')net.play=e.target.checked});
-setInterval(()=>{const c=$('clock');if(net.role=='guest'&&W?.ph=='day'&&c)c.textContent=mmss(leftM())},300);
+setInterval(()=>{const c=$('clock');if(net.role=='guest'&&W?.ph=='day'&&c){const l=leftM();c.textContent=mmss(l);c.classList.toggle('hot',l>0&&l<=10&&W.T.run)}},300);
 
 /* ---------- Menu ---------- */
 function menu(){if(net.role)return menuM();const n=S.phase=='night';$('dl').innerHTML=`<h2>Menu</h2>${hist.length?btn('undo','Torna indietro di un passo'):''}${n?btn('renight','Ricomincia questa notte'):''}${btn('mode',S.opt.me?'Fai parlare il telefono':'Leggo io, senza voce','','',canSpeak?'':'disabled')}${btn('roles','Ruoli in partita')}${btn('quit','Termina la partita')}${btn('close','Chiudi','','go')}`;dlg.open||dlg.showModal()}
@@ -568,14 +630,14 @@ document.addEventListener('submit',e=>{e.preventDefault();err='';const bad=[];
  if(bad.length)err=`${list(bad)}: c’è già. Usa un nome diverso.`;refit();$('name').focus()});
 document.addEventListener('change',e=>{const k=e.target.dataset.o;if(!k)return;S.opt[k]=e.target.type=='checkbox'?e.target.checked:k=='me'?!!e.target.value:k=='mins'?+e.target.value:e.target.value;const d=$('name')?.value;render();if($('name'))$('name').value=d||''});
 /* carta: visibile solo mentre si preme */
-const show=on=>{if(!hold||hold.on==on)return;hold.on=on;if(on)hold.ok=true;const c=$('card'),t=document.createElement('div');t.innerHTML=face(S.phase=='lovers');const n=t.firstChild;c.className=n.className;c.innerHTML=n.innerHTML;const s=app.querySelector('[data-a=seen],[data-a=mcard]');if(s&&!on&&hold.ok){s.disabled=false;s.textContent=net.role?'Ho visto la mia carta':'Ho visto, avanti';app.querySelector('[data-a=noseen]')?.remove()}};
+const show=on=>{if(!hold||hold.on==on)return;hold.on=on;if(on)hold.ok=true;const c=$('card'),t=document.createElement('div');t.innerHTML=face(S.phase=='lovers');const n=t.firstChild;c.className=n.className+' flip';c.innerHTML=n.innerHTML;const s=app.querySelector('[data-a=seen],[data-a=mcard]');if(s&&!on&&hold.ok){s.disabled=false;s.textContent=net.role?'Ho visto la mia carta':'Ho visto, avanti';app.querySelector('[data-a=noseen]')?.remove()}};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#card'))show(true)});
 for(const x of['pointerup','pointercancel','blur'])addEventListener(x,()=>show(false));
 document.addEventListener('keydown',e=>{if(e.target.id=='card'&&/^( |Enter)$/.test(e.key)){e.preventDefault();show(true)}});
 document.addEventListener('keyup',()=>show(false));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#card'))e.preventDefault()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)show(false);else if(S.phase!='setup')awake()});
-setInterval(()=>{if(S.phase!='day'||!S.T?.run)return;const l=left(),c=$('clock');if(S.multi&&l<=0)return mVote();if(c)c.textContent=mmss(l);if(l<=0&&!S.T.said){S.T.said=true;announce('Il tempo è scaduto. Si vota.')}},300);
+setInterval(()=>{if(S.phase!='day'||!S.T?.run)return;const l=left(),c=$('clock');if(S.multi&&l<=0)return mVote();if(c){c.textContent=mmss(l);c.classList.toggle('hot',l>0&&l<=10)}if(l<=0&&!S.T.said){S.T.said=true;announce('Il tempo è scaduto. Si vota.')}},300);
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(S.phase=='setup'&&!$('name')?.value)render()};
 function start(d){let o=d?.phase?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(o?.phase&&(o.multi||V[o.phase])){const op=S.opt;S=o;S.opt={...op,...o.opt};if(!canSpeak)S.opt.me=true;if(!S.multi&&S.phase!='setup')S.single=true}

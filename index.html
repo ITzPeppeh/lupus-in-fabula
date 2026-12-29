@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Lupus in Fabula</title>
+<meta name="claude:search" content="Narratore automatico per giocare a Lupus in Fabula (Lupus in Tabula, Lupi mannari, Werewolf, Mafia) in gruppo, ognuno dal proprio telefono: chi ospita apre il tavolo e sceglie i ruoli, gli altri entrano con un nome, ricevono in segreto la carta, scelgono di notte e votano di giorno. Una voce racconta la partita. Si può giocare anche con un telefono solo. Aspetto da fiaba illustrata: villaggio sotto la luna, prugna, osso e rosso.">
+<meta name="description" content="Il narratore per giocare a Lupus in Fabula, ognuno dal proprio telefono.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<style>
+body{--bg:#2b1230;--ink:#f6ecdc;--soft:#d3b9cb;--field:#40204a;--line:#6d4273;--red:#e23b3f;--redink:#fff;--sky1:#3b1a45;--sky2:#7a3a63;--moon:#f6e7c8;--far:#5d2c56;--mid:#43203f;--near:#2b1230;--lit:#ffcf7a;--wolf:#2b1230;color-scheme:dark}
+body.day{--bg:#ffd9b8;--ink:#33132f;--soft:#6e3f56;--field:#ffeedd;--line:#d99a80;--red:#c4262e;--sky1:#ef8f7a;--sky2:#ffc99a;--moon:#fff3d6;--far:#e39a86;--mid:#b8697a;--near:#ffd9b8;--lit:#7d3a5c;--wolf:#5a2348;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Candara,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,10vw,76px)}h2{font-size:34px}h3{font-size:25px}p{margin:0;max-width:64ch}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;border:0;border-radius:10px;padding:8px 18px;background:var(--field);cursor:pointer;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+.go{background:var(--red);color:var(--redink);font-size:20px;min-height:58px;width:100%}
+.txt{background:none;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+input,select{min-height:48px;background:var(--field);border:2px solid var(--line);border-radius:10px;padding:8px 12px;width:100%}
+.scene{position:relative;overflow:hidden}
+.scene svg{display:block;width:100%;height:clamp(230px,44vh,400px)}
+.scene.s svg{height:clamp(130px,23vh,220px)}
+.scene .t{position:absolute;left:max(5vw,16px);top:clamp(16px,4vw,40px);right:35%}
+.scene .t p{font-size:18px;margin-top:8px;max-width:26ch}
+.menu{position:absolute;right:12px;top:12px;background:var(--bg);color:var(--ink);z-index:2}
+.wrap{max-width:1120px;margin:auto;padding:20px max(4vw,16px) 56px}
+.cols{display:grid;gap:36px;align-items:start}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.stage{max-width:660px;margin:auto;display:grid;gap:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>.x{flex:1}
+section{display:grid;gap:14px}
+.names{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.names li{display:flex;align-items:center;background:var(--field);border-radius:10px;padding-left:14px;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.names button{background:none;min-width:44px;padding:0;font-size:22px;font-weight:400}
+.role{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.role .pic{border-radius:8px;overflow:hidden;height:66px}.pic svg{display:block;width:100%;height:100%}
+.role b{font-size:19px;line-height:1.2;display:block}.role small{font-size:15px;line-height:1.3;display:block;color:var(--soft)}
+.st{display:flex;align-items:center;gap:2px}.st button{width:44px;padding:0;font-size:24px}.st span{width:32px;text-align:center;font:700 26px "Grenze Gotisch",serif}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px}.bar i{display:block}
+.warn{background:var(--red);color:#fff;padding:12px 16px;border-radius:10px;font-weight:500}
+.set{display:grid;gap:4px}
+.sw{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.sw small{display:block;color:var(--soft);font-size:15px;line-height:1.3}
+.sw input{appearance:none;flex:none;width:54px;height:32px;min-height:0;border-radius:16px;padding:0;position:relative;cursor:pointer}
+.sw input::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--ink);left:3px;top:3px;transition:left .15s}
+.sw input:checked{background:var(--red);border-color:var(--red)}.sw input:checked::after{left:25px;background:#fff}
+.sw select{width:auto;max-width:56%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+.grid button{min-height:62px;font-size:19px;overflow-wrap:anywhere;line-height:1.15;border:3px solid transparent}
+.grid button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--red)}
+.card{width:min(270px,76vw);aspect-ratio:5/7;margin:auto;border-radius:18px;padding:0;overflow:hidden;background:#f6ecdc;color:#33132f;display:flex;flex-direction:column;border:8px solid #f6ecdc;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 10px 0 #0003}
+.card .pic{flex:1;min-height:0;width:100%;border-radius:10px;overflow:hidden;pointer-events:none}
+.card .big{font-size:34px;padding:8px 4px 4px}
+.card.back{background:#a3242f;color:#f6ecdc;justify-content:center;align-items:center;gap:12px;font-size:19px}.card.back svg{width:62%;height:auto}
+.line{font:700 clamp(30px,7vw,42px)/1.12 "Grenze Gotisch",serif;text-wrap:balance}
+.clock{font:700 clamp(96px,30vw,170px)/.9 "Grenze Gotisch",serif;text-align:center;font-variant-numeric:tabular-nums}
+.vote{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.fall{display:flex;flex-wrap:wrap;gap:14px}.fall div.c{width:128px;background:var(--field);border-radius:12px;overflow:hidden;text-align:center;padding-bottom:8px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}.fall .pic{height:120px;margin-bottom:8px}.fall small{display:block;font-weight:500;font-size:15px;color:var(--soft)}.fall .out .pic{filter:grayscale(1);opacity:.6}
+.soft{color:var(--soft)}
+ol{margin:0;padding-left:22px}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:88vh;padding:20px;overflow:auto}
+dialog::backdrop{background:#1a0a1dcc}dialog>div{display:grid;gap:12px}
+#snd{position:fixed;top:12px;right:112px;width:46px;height:46px;z-index:3}
+@media(max-width:700px){#snd{right:12px}.scene:not(.s) svg{height:230px}.scene .t{position:static;padding:16px 16px 0}.scene .t p{max-width:none}.menu{right:auto;left:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.inv{display:grid;grid-template-columns:148px minmax(0,1fr);gap:16px;align-items:center}.inv svg{display:block;width:100%;height:auto;border-radius:10px;background:#fff}.inv div{display:grid;gap:10px}
+</style></head><body>
+<main id="app"></main><div id="snd" hidden></div><dialog id="dlg" aria-label="Menu"><div id="dl"></div></dialog>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/rete.js"></script>
+<script>
+{
+/* ---------- Ruoli ---------- */
+const R={
+ lupo:{n:'Lupo',pl:'Lupi',t:'lupi',c:'#8f1f2c',max:6,d:'Ogni notte sceglie con il branco chi sbranare.'},
+ veggente:{n:'Veggente',t:'villaggio',c:'#2f7f8a',max:1,d:'Ogni notte scopre se una persona è un lupo.'},
+ guardia:{n:'Guardia del corpo',t:'villaggio',c:'#4d6a9a',max:1,d:'Protegge una persona dai lupi. Mai sé stessa, mai la stessa due notti di fila.'},
+ medium:{n:'Medium',t:'villaggio',c:'#7b6a94',max:1,d:'Dalla seconda notte scopre se chi è finito al rogo era un lupo.'},
+ strega:{n:'Strega',t:'villaggio',c:'#5a7d3a',max:1,d:'Ha una pozione che salva e una che uccide, una volta sola ciascuna.'},
+ cacciatore:{n:'Cacciatore',t:'villaggio',c:'#a8602c',max:1,d:'Quando muore, porta con sé una persona a scelta.'},
+ cupido:{n:'Cupido',t:'villaggio',c:'#d9738a',max:1,d:'La prima notte lega due innamorati: se muore uno, muore anche l’altro.'},
+ massone:{n:'Massone',pl:'Massoni',t:'villaggio',c:'#8a7a55',max:3,min:2,d:'I massoni si riconoscono la prima notte. Sono almeno due.'},
+ indemoniato:{n:'Indemoniato',t:'lupi',c:'#54304f',max:1,d:'È umano, ma vince con i lupi. Non sa chi sono.'},
+ criceto:{n:'Criceto mannaro',t:'criceto',c:'#d08a3e',max:1,d:'I lupi non possono ucciderlo, lo sguardo del Veggente sì. Se è vivo alla fine, vince da solo.'},
+ giullare:{n:'Giullare',t:'giullare',c:'#c9a227',max:1,d:'Vince da solo se il villaggio lo manda al rogo.'},
+ contadino:{n:'Contadino',pl:'Contadini',t:'villaggio',c:'#7f9a4a',d:'Nessun potere: ragiona, discute e vota.'}};
+const TEAM={lupi:'#e23b3f',villaggio:'#8fb25a',criceto:'#e09a4a',giullare:'#e6c23c'};
+const ORDER=['cupido','massone','guardia','lupo','strega','veggente','medium'];
+const CALL={
+ cupido:['Cupido, apri gli occhi.|Tendi l’arco, e scegli i due innamorati.','Bel tiro, Cupido.|Ora chiudi gli occhi.'],
+ massone:['Massoni, aprite gli occhi.|Guardatevi bene: di voi potete fidarvi.','Massoni, il segreto è al sicuro.|Chiudete gli occhi.'],
+ guardia:['Guardia del corpo, apri gli occhi.|Davanti a quale porta vegli, stanotte?','Guardia, tieni salda la spada.|E chiudi gli occhi.'],
+ lupo:['Lupi… aprite gli occhi.|Avete fame, si sente da qui.|Chi sbranate?','Lupi, leccatevi i baffi.|E chiudete gli occhi.'],
+ strega:['Strega, apri gli occhi.|Le tue pozioni sono sul tavolo. Vuoi usarne una?','Strega, rimetti il tappo alle boccette.|E chiudi gli occhi.'],
+ veggente:['Veggente, apri gli occhi.|La sfera si illumina. Di chi vuoi sapere la verità?','Veggente, tieni per te quello che hai visto.|Chiudi gli occhi.'],
+ medium:['Medium, apri gli occhi.|Una voce dal rogo ha qualcosa da dirti.','Medium, lascia riposare i morti.|Chiudi gli occhi.']};
+const DARK=['Cala la notte sul villaggio.|Le candele si spengono, una dopo l’altra.','Il sole è sceso dietro il bosco.|E là fuori qualcuno si è appena svegliato.','È di nuovo buio.|Sprangate le porte. Stavolta, per bene.','Un ululato, lontano.|Forse non così lontano.'];
+const CALM=['Il villaggio discute.|Guardatevi negli occhi: qualcuno sta mentendo.','Ora parlate.|E attenti a chi parla troppo. O troppo poco.','È il momento delle accuse.|Con calma, se ci riuscite.'];
+
+/* ---------- Disegni ---------- */
+const eyes=(c='#33132f',y=68)=>`<circle cx="50" cy="${y}" r="3" fill="${c}"/><circle cx="70" cy="${y}" r="3" fill="${c}"/>`;
+const man=(cloak,back,front,skin='#edbd98',mouth='M52 84q8 6 16 0')=>`${back}<path d="M8 150C10 112 36 101 60 101s50 11 52 49z" fill="${cloak}"/><path d="M60 101c24 0 50 11 52 49H72z" fill="#0002"/><path d="M50 88h20v16q-10 9-20 0z" fill="${skin}"/><path d="M50 95h20v5q-10 6-20 0z" fill="#0003"/><ellipse cx="60" cy="68" rx="24" ry="28" fill="${skin}"/><path d="M62 40c32 2 30 54-2 56 14-14 14-40 2-56z" fill="#0002"/>${eyes()}<path d="M60 70l-3 8h5" stroke="#0005" stroke-width="2" fill="none"/><path d="${mouth}" stroke="#33132f" stroke-width="2.5" fill="none" stroke-linecap="round"/>${front}`;
+const ART={
+ contadino:man('#6d4a2c','',`<path d="M66 86l22 8" stroke="#ffe08a" stroke-width="3"/><path d="M36 46C38 14 82 14 84 46z" fill="#f0c65e"/><ellipse cx="60" cy="47" rx="46" ry="9" fill="#dba93f"/><path d="M36 42q24 8 48 0v-6q-24 8-48 0z" fill="#8f1f2c"/><path d="M100 150V84M91 70v16h18V70M100 70v16" stroke="#3b2a1c" stroke-width="4" fill="none"/>`),
+ veggente:man('#123f4a','<path d="M60 22C18 22 24 84 14 128h92C96 84 102 22 60 22z" fill="#1b5966"/>',`<path d="M60 26C30 26 30 60 34 82 36 52 48 46 60 46s24 6 26 36c4-22 4-56-26-56z" fill="#246f7d"/><path d="M60 38l5 7-5 7-5-7z" fill="#ffcf7a"/><circle cx="60" cy="130" r="20" fill="#cdeef0"/><path d="M60 110a20 20 0 0 1 0 40 26 26 0 0 0 0-40z" fill="#7cc3ca"/><circle cx="53" cy="122" r="5" fill="#fff"/>`),
+ guardia:man('#2f4467','',`<path d="M33 66C30 28 90 28 87 66l-6-6H64v18h-8V60H39z" fill="#cfd6df"/><path d="M62 37c22 0 26 14 25 29l-6-6H64z" fill="#99a5b6"/><path d="M58 36C56 16 76 12 84 20 72 20 66 26 64 37z" fill="#c4262e"/><path d="M36 112h48c2 22-10 32-24 38-14-6-26-16-24-38z" fill="#c4262e" stroke="#cfd6df" stroke-width="4"/><path d="M60 114v34M40 126h40" stroke="#cfd6df" stroke-width="4"/>`),
+ medium:man('#3c2f50','<path d="M60 30C26 30 30 80 24 120h72C90 80 94 30 60 30z" fill="#d8d3df"/>',`<path d="M60 34C34 34 34 60 36 78c4-22 12-30 24-32 12 2 20 10 24 32 2-18 2-44-24-44z" fill="#efecf3"/><path d="M44 68h12M64 68h12" stroke="#33132f" stroke-width="3"/><rect x="53" y="122" width="14" height="28" fill="#f6ecdc"/><path d="M60 100c10 10 8 20 0 20s-10-10 0-20z" fill="#ffcf7a"/><path d="M98 30c14 0 12 18 12 28l-5-4-5 5-5-5-6 4c0-12-4-28 9-28z" fill="#f6ecdc"/><circle cx="96" cy="42" r="2"/><circle cx="103" cy="42" r="2"/>`,'#e8c9b4'),
+ strega:man('#2b1230','<path d="M34 44C20 80 26 104 18 122h84c-8-18-2-42-16-78z" fill="#b5532a"/>',`<path d="M60 68q-14 10-8 12 6 1 9-4z" fill="#a9b26a"/><path d="M34 46C48 30 48 14 78 2 70 18 82 32 86 46z" fill="#33132f"/><ellipse cx="60" cy="47" rx="44" ry="8" fill="#33132f"/><path d="M40 41q20 7 43 0l-3-8q-18 6-34 0z" fill="#e23b3f"/><path d="M54 112h12v10l12 20q2 8-6 8H48q-8 0-6-8l12-20z" fill="#d9f0c0"/><path d="M48 132h24l6 10q2 8-6 8H48q-8 0-6-8z" fill="#e23b3f"/>`,'#c3cb85','M50 86q12 6 20-3'),
+ cacciatore:man('#4a3320','',`<path d="M37 72c0 34 12 36 23 36s23-2 23-36c-6 10-14 8-23 8s-17 2-23-8z" fill="#7a3b1c"/><path d="M52 87q8 5 16 0" stroke="#33132f" stroke-width="3" fill="none"/><path d="M36 48C36 22 74 18 86 46z" fill="#3f5a34"/><path d="M24 50q36-12 74-2-34 12-74 2z" fill="#2f4527"/><path d="M78 42C80 20 94 14 100 10 102 26 92 38 78 42z" fill="#e23b3f"/><path d="M20 150L92 104" stroke="#d9a05b" stroke-width="7"/><path d="M92 104l18-12" stroke="#cfd6df" stroke-width="5"/>`),
+ cupido:man('#fff3e8','<path d="M34 112C4 108 0 70 6 56c10 14 24 20 34 40zM86 112c30-4 34-42 28-56-10 14-24 20-34 40z" fill="#fff"/>',`<g fill="#f2c14e"><circle cx="40" cy="50" r="11"/><circle cx="52" cy="40" r="12"/><circle cx="68" cy="40" r="12"/><circle cx="80" cy="50" r="11"/><circle cx="60" cy="46" r="8"/></g><circle cx="46" cy="78" r="5" fill="#e98a86"/><circle cx="74" cy="78" r="5" fill="#e98a86"/><path d="M60 146C30 126 46 108 60 120c14-12 30 6 0 26z" fill="#c4262e"/>`,'#f7d0b2'),
+ massone:man('#4b3f2a','<path d="M60 20C22 20 24 80 16 120h88C96 80 98 20 60 20z" fill="#5d4e34"/>',`<path d="M60 26C28 26 30 62 34 90 36 58 46 48 60 46c14 2 24 12 26 44 4-28 6-64-26-64z" fill="#6f5e40"/><path d="M60 110l-18 36M60 110l18 36" stroke="#ffcf7a" stroke-width="4"/><path d="M42 126l18 18 18-18" stroke="#f6ecdc" stroke-width="4" fill="none"/>`,undefined,'M52 86h16'),
+ indemoniato:man('#26101f','<path d="M28 90L22 56l10 4-4-22 14 8 2-20 14 12 10-16 8 18 16-8-2 20 12-2-6 40z" fill="#1c0b18"/>',`<path d="M36 58l10-18 8 12 8-14 8 14 8-10 6 18c-14-8-34-8-48-2z" fill="#1c0b18"/><circle cx="50" cy="68" r="6" fill="#fff"/><circle cx="70" cy="68" r="6" fill="#fff"/>${eyes('#e23b3f')}<path d="M46 82q14 16 28 0-14 4-28 0z" fill="#fff" stroke="#33132f" stroke-width="2"/><path d="M42 58l12 4M78 58l-12 4" stroke="#1c0b18" stroke-width="4"/>`,'#d8b7a8','M0 0'),
+ giullare:man('#7a2d6b','<path d="M60 40C40 8 12 14 6 46c16-10 26 0 32 14zM60 40c20-32 48-26 54 6-16-10-26 0-32 14z" fill="#c4262e"/><path d="M60 40c20-32 48-26 54 6-16-10-26 0-32 14z" fill="#33132f"/>',`<path d="M34 56C38 30 82 30 86 56q-26-12-52 0z" fill="#c4262e"/><path d="M60 37c16 0 24 8 26 19q-12-6-26-6z" fill="#33132f"/><circle cx="6" cy="48" r="6" fill="#ffe08a"/><circle cx="114" cy="48" r="6" fill="#ffe08a"/><path d="M50 58v20M70 58v20" stroke="#c4262e" stroke-width="3"/>${eyes()}<path d="M22 118l14-14 12 16 12-14 12 14 12-16 14 14-16 20H40z" fill="#ffe08a"/>`,'#fbf3ea','M46 82q14 14 28 0'),
+ lupo:`<path d="M4 150c4-34 24-46 56-46s52 12 56 46z" fill="#2a2430"/><path d="M26 64L20 14l26 22h28l26-22-6 50 10 22-18 6-10 18-16 16-16-16-10-18-18-6z" fill="#5d5566"/><path d="M60 36h14l26-22-6 50 10 22-18 6-10 18-16 16z" fill="#453e4e"/><path d="M27 28l4 24 12-12zM93 28l-4 24-12-12z" fill="#c98a8a"/><path d="M46 78l14-14 14 14-4 26-10 12-10-12z" fill="#d9d0d6"/><path d="M60 64l14 14-4 26-10 12z" fill="#b3a8b2"/><path d="M34 60l18 6-10 6zM86 60l-18 6 10 6z" fill="#ffdc6b"/><circle cx="45" cy="66" r="2.5"/><circle cx="75" cy="66" r="2.5"/><path d="M52 88h16l-8 9z" fill="#1c0b18"/><path d="M48 101l12 4 12-4-4 10-3-5-5 4-5-4-3 5z" fill="#fff"/>`,
+ criceto:`<path d="M6 150c2-40 24-52 54-52s52 12 54 52z" fill="#b8692a"/><path d="M36 150c0-26 10-34 24-34s24 8 24 34z" fill="#fff0d8"/><circle cx="30" cy="38" r="14" fill="#b8692a"/><circle cx="90" cy="38" r="14" fill="#b8692a"/><circle cx="30" cy="38" r="7" fill="#f0a9a0"/><circle cx="90" cy="38" r="7" fill="#f0a9a0"/><ellipse cx="60" cy="68" rx="42" ry="38" fill="#e39a4c"/><ellipse cx="38" cy="82" rx="20" ry="17" fill="#fff0d8"/><ellipse cx="82" cy="82" rx="20" ry="17" fill="#fff0d8"/><path d="M60 30q-10 20 0 40 10-20 0-40z" fill="#8f4a1a"/><circle cx="43" cy="60" r="6" fill="#33132f"/><circle cx="77" cy="60" r="6" fill="#33132f"/><circle cx="45" cy="58" r="2" fill="#e23b3f"/><circle cx="79" cy="58" r="2" fill="#e23b3f"/><path d="M54 72h12l-6 7z" fill="#a3242f"/><path d="M53 84h6v14l-6-4zM61 84h6v10l-6 4z" fill="#fff" stroke="#33132f"/>`};
+const pic=r=>`<div class="pic" style="background:${R[r].c}"><svg viewBox="0 0 120 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="60" cy="62" r="54" fill="#fff" opacity=".17"/>${ART[r]}</svg></div>`;
+const house=(x,y,w,h)=>`<path d="M${x} ${y}v${-h}l${w/2} ${-w*.55} ${w/2} ${w*.55}v${h}z" fill="var(--mid)"/><path d="M${x-5} ${y-h+3}l${w/2+5} ${-w*.6} ${w/2+5} ${w*.6}" stroke="var(--near)" stroke-width="5" fill="none"/><rect x="${x+w*.38}" y="${y-h+6}" width="${w*.24}" height="${w*.3}" fill="var(--lit)"/>`;
+const scene=(small,t='')=>`<div class="scene ${small?'s':''}"><svg viewBox="0 0 900 400" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--sky1)"/><stop offset="1" stop-color="var(--sky2)"/></linearGradient></defs><rect width="900" height="400" fill="url(#sk)"/><circle cx="700" cy="165" r="118" fill="var(--moon)"/><g fill="#0001"><circle cx="655" cy="130" r="22"/><circle cx="735" cy="205" r="30"/><circle cx="745" cy="110" r="12"/></g><path d="M0 270q120-70 250-20t260-10 390 0v160H0z" fill="var(--far)"/><path d="M560 400c10-90 70-120 130-138l70-4c60 30 80 70 140 80v62z" fill="var(--mid)"/><path d="M660 268c-4-26 4-48 22-62l8-30-2-28 10 8 26-34 4 6-14 32c4 14 0 24-6 34 8 20 10 46 8 72l12 2v4h-26l-4-34-14 30 6 2v4h-24c-16 0-26-20-10-34-2 12 0 20 4 28z" fill="var(--wolf)"/><path d="M0 330q160-50 330-12t570 22v60H0z" fill="var(--mid)"/>${house(60,352,62,38)}${house(140,350,48,54)}${house(206,354,70,34)}${house(300,350,50,46)}${house(372,358,64,34)}<path d="M154 330v-88l-6 0 16-40 16 40h-6v88z" fill="var(--mid)"/><path d="M0 366q200-34 420-8t480-2v44H0z" fill="var(--near)"/></svg>${t?`<div class="t">${t}</div>`:''}${net.role||S.phase!='setup'?'<button class="menu" id="menu" data-a="menu">Menu</button>':''}</div>`;
+const BACK='<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#f6e7c8"/><path d="M30 60L26 18l22 18h24l22-18-4 42 8 18-16 6-22 30-22-30-16-6z" fill="#33132f"/><path d="M38 58l16 6-9 5zM82 58l-16 6 9 5z" fill="#e23b3f"/></svg>';
+
+/* ---------- Stato ---------- */
+const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const KEY='lupus-in-fabula-v1',clone=o=>JSON.parse(JSON.stringify(o));
+const canSpeak=true;
+let S={phase:'setup',names:[],counts:{lupo:1},custom:false,opt:{me:!canSpeak,sound:true,reveal:false,peace:false,ballot:true,mins:4,rate:'0.95',talk:true}};
+const net={role:null,room:null,ready:false,admin:false,name:'',play:true,peers:[],up:true,err:''};let W=null,C={};
+let hold=null,line='',cont=null,tok=0,paused=false,mute=false,err='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const nm=i=>S.P[i].n,al=()=>S.P.map((_,i)=>i).filter(i=>S.P[i].alive);
+const of=(r,live=true)=>S.P.map((_,i)=>i).filter(i=>S.P[i].r==r&&(!live||S.P[i].alive));
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a.at(-1);
+const rnd=n=>{const m=Math.floor(2**32/n)*n,b=new Uint32Array(1);do crypto.getRandomValues(b);while(b[0]>=m);return b[0]%n};
+const suggest=n=>{const c={lupo:n<8?1:n<16?2:n<22?3:4,veggente:1};
+ for(const[k,m]of[['cacciatore',6],['guardia',7],['medium',9],['indemoniato',10],['strega',11],['cupido',12],['criceto',15],['giullare',17]])if(n>=m)c[k]=1;
+ if(n>=13)c.massone=2;return c};
+const special=()=>Object.values(S.counts).reduce((a,b)=>a+b,0);
+function problem(){const n=S.names.length,s=special(),w=S.counts.lupo||0;
+ if(n<5)return n?`Servono almeno 5 giocatori: ne mancano ${5-n}.`:S.multi?'Servono almeno 5 giocatori.':'Aggiungi almeno 5 giocatori per cominciare.';
+ if(s>n)return`Hai scelto ${s} ruoli per ${n} giocatori: togline ${s-n}.`;
+ if(!w)return'Serve almeno un lupo.';
+ if(w*2>=n)return'Troppi lupi: devono essere meno della metà dei giocatori.';
+ return''}
+
+/* ---------- Voce e suoni ---------- */
+let utt,actx,wind;
+const voices=()=>window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang)):[];
+const one=a=>a[rnd(a.length)],plain=t=>t.replace(/\|/g,' ');
+let tts=null,ttsNo=false,snd={drawn:false,on:false};
+/* Il segno | nei testi è una pausa del narratore. */
+/* Frasi registrate (cartella voce/): si leggono senza nomi, che restano sullo schermo. */
+let clips={},au=new Audio(),blessed=false;
+const norm=t=>t.toLowerCase().replace(/[^a-zàèéìòù]+/g,' ').trim(),ready=fetch('voce/indice.json').then(r=>r.json()).then(j=>{clips=j}).catch(()=>{});
+const got1=new Map(),clip=f=>{if(!got1.has(f))got1.set(f,fetch('voce/'+f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(b)).catch(e=>{got1.delete(f);throw e}));return got1.get(f)};
+document.addEventListener('click',()=>{if(blessed)return;blessed=true;au.src='voce/silenzio.mp3';au.play().catch(e=>{blessed=e.name=='AbortError'});if(net.role!='guest')ready.then(()=>Object.values(clips).forEach(f=>clip(f).catch(()=>{})))},true);
+const play=(src,k)=>new Promise((ok,no)=>{au.onended=ok;au.onerror=no;au.onpause=()=>{if(k!=spk)ok()};au.src=src;au.playbackRate={'0.8':.88,'1.15':1.12}[S.opt.rate]||1;au.play().catch(no);setTimeout(ok,15000)});
+async function speak(t,alt){await ready;const F=(alt||t).split('|').map(x=>clips[norm(x)]).filter(Boolean);
+ if(F.length){const k=++spk;au.pause();for(let i=0;i<F.length&&k==spk;i++){if(i)await wait(380);const u=await clip(F[i]);if(k==spk)await play(u,k)}return}
+ return speakLive(t)}
+async function speakLive(t){const L=t.split('|');
+ if(ttsNo)throw 0;
+ if(tts){if(snd.drawn&&!snd.on){tts.speak(plain(t),{language:'it'}).catch(()=>{});throw 0}
+  try{return await tts.speak(L.map((text,i)=>({text,gapBeforeMs:i?650:0})),{language:'it',rate:+S.opt.rate})}
+  catch(e){if(e?.code=='stopped')return;if(e?.code=='not_granted'){ttsNo=true;throw e}}}
+ const k=++spk;for(let i=0;i<L.length&&k==spk;i++){if(i)await wait(420);if(k==spk)await utter(L[i],i)}}
+let spk=0;
+const good=v=>(/natural|neural|premium|enhanced|siri|migliorat/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(v.localService?0:1);
+function utter(t,i){if(!window.speechSynthesis)return Promise.reject();
+ return new Promise((ok,no)=>{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+  utt=new SpeechSynthesisUtterance(t);utt.lang='it-IT';utt.rate=S.opt.rate*(i%2?.93:.98);utt.pitch=i%2?.88:.95;
+  const v=voices().sort((a,b)=>good(b)-good(a)),p=v.find(x=>x.voiceURI==S.opt.voice)||v[0];if(p)utt.voice=p;
+  let on=false;utt.onstart=()=>{on=true};utt.onend=()=>ok();utt.onerror=()=>on?ok():no();
+  setTimeout(()=>on||no(),3500);setTimeout(ok,4000+t.length*130);speechSynthesis.speak(utt)})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function say(t){line=plain(t);
+ if(S.opt.me)return new Promise(r=>{cont=r;render()});
+ render();try{await speak(t);if(mute){mute=false;render()}}catch{mute=true;render();await wait(1500+t.length*70)}}
+const announce=(t,alt)=>{if(S.multi?S.opt.talk:!S.opt.me)speak(t,alt).then(()=>{if(mute){mute=false;render()}},()=>{if(!mute){mute=true;render()}})};
+const quiet=()=>{tok++;cont=null;spk++;au.pause();tts?.stop().catch(()=>{});window.speechSynthesis?.cancel()};
+function windOn(){if(!S.opt.sound||wind)return;try{
+ actx=actx||new(window.AudioContext||webkitAudioContext)();actx.resume();
+ const n=actx.sampleRate*6,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);let l=0;
+ for(let i=0;i<n;i++)d[i]=(l=(l+.02*(Math.random()*2-1))/1.02)*3.5;
+ for(let i=0;i<4000;i++)d[i]=d[i]*i/4000+d[n-4000+i]*(1-i/4000);
+ const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain(),o=actx.createOscillator(),og=actx.createGain();
+ s.buffer=b;s.loop=true;s.loopEnd=(n-4000)/actx.sampleRate;f.type='bandpass';f.frequency.value=420;f.Q.value=.6;o.frequency.value=.09;og.gain.value=190;g.gain.value=.35;
+ o.connect(og).connect(f.frequency);s.connect(f).connect(g).connect(actx.destination);s.start();o.start();wind={s,o};
+ const h=actx.createOscillator(),hg=actx.createGain(),t=actx.currentTime+.2;h.type='triangle';h.frequency.setValueAtTime(230,t);h.frequency.exponentialRampToValueAtTime(560,t+.7);h.frequency.setValueAtTime(560,t+1.5);h.frequency.exponentialRampToValueAtTime(260,t+2.8);
+ hg.gain.setValueAtTime(.0001,t);hg.gain.exponentialRampToValueAtTime(.09,t+.5);hg.gain.exponentialRampToValueAtTime(.0001,t+2.8);h.connect(hg).connect(actx.destination);h.start(t);h.stop(t+3)
+}catch{wind=null}}
+const windOff=()=>{if(wind){try{wind.s.stop();wind.o.stop()}catch{}wind=null}};
+let lock;const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}catch{}};
+
+/* ---------- Partita ---------- */
+let hist=[];
+const snap=()=>{const c=clone(S);delete c.nightSnap;return c};
+const go=f=>{hist.push(snap());if(hist.length>15)hist.shift();f()};
+const to=p=>{S.phase=p;if(S.multi){S.q=Math.max(Date.now(),(S.q||0)+1);S.A={}}render();scrollTo(0,0)};
+function deal(){const d=[];for(const k in S.counts)for(let i=0;i<S.counts[k];i++)d.push(k);
+ while(d.length<S.names.length)d.push('contadino');
+ for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}
+ S.P=S.names.map((n,i)=>({n,k:S.multi?S.roster[i].k:0,notes:[],r:d[i],alive:true,seen:false}));
+ Object.assign(S,{round:0,lovers:null,heal:true,poison:true,lastGuard:null,burned:null,hunt:[],jest:false,log:[],win:null});hist=[];hold=null;to(S.multi?'card':'deal')}
+function startNight(){if(S.multi)return mNight();quiet();hist=[];S.round++;const has=r=>of(r,false).length;
+ S.N={i:0,sub:'open',sel:[],q:ORDER.filter(r=>has(r)&&(of(r).length||!S.opt.reveal)&&(!['cupido','massone'].includes(r)||S.round==1)&&(r!='medium'||S.round>1))};
+ S.nightSnap=snap();S.phase='night';paused=false;S.N.sleep=true;windOn();awake();scrollTo(0,0);night()}
+async function night(){const k=++tok,N=S.N,ok=()=>k==tok;
+ if(N.sleep){await say(`Notte ${S.round}.|${one(DARK)}|Chiudete tutti gli occhi.`);if(!ok())return;if(!S.opt.me)await wait(3000);if(!ok())return;N.sleep=false}
+ const r=N.q[N.i];if(!r)return dawn();
+ const peace=r=='lupo'&&S.round==1&&S.opt.peace;
+ if(N.sub=='open'){await say(peace?'Lupi, aprite gli occhi e riconoscetevi.|Stanotte si digiuna.':CALL[r][0]);if(!ok())return;N.sub=of(r).length?'act':'fake';N.sel=[];N.save=false}
+ if(N.sub=='fake'){if(S.opt.me)await say(`${R[r].n}: fuori gioco. Aspetta qualche secondo, come se stesse scegliendo.`);else{render();await wait(6000+rnd(5000))}if(!ok())return;N.sub='close'}
+ if(N.sub=='act'||N.sub=='result'){line=line||plain(CALL[r][0]);return render()}
+ if(N.sub=='close'){N.sel=[];await say(CALL[r][1]);if(!ok())return;if(!S.opt.me)await wait(2500);if(!ok())return;N.i++;N.sub='open';night()}}
+function nightOk(){const N=S.N,r=N.q[N.i],s=N.sel[0]??null,L=t=>S.log.push(`Notte ${S.round}: ${t}`);
+ if(N.sub=='result'){N.sub='close';return night()}
+ N.sub='close';
+ if(r=='cupido'){S.lovers=[...N.sel];L(`Cupido fa innamorare ${list(N.sel.map(nm))}.`)}
+ if(r=='guardia'){N.guard=s;S.lastGuard=s;if(s!=null)L(`la Guardia protegge ${nm(s)}.`)}
+ if(r=='lupo'&&s!=null){N.wolf=s;L(`i lupi scelgono ${nm(s)}.`)}
+ if(r=='strega'){if(N.save){N.healed=true;S.heal=false;L(`la Strega salva ${nm(N.wolf)}.`)}if(s!=null){N.pois=s;S.poison=false;L(`la Strega avvelena ${nm(s)}.`)}}
+ if(r=='veggente'&&s!=null){N.seen=s;N.sub='result';L(`il Veggente scruta ${nm(s)}.`)}
+ night()}
+function kill(i,out){const p=S.P[i];if(!p.alive)return;p.alive=false;out.push(i);if(p.r=='cacciatore')S.hunt.push(i);
+ if(S.lovers?.includes(i))kill(S.lovers.find(x=>x!=i),out)}
+function dawn(){quiet();windOff();const N=S.N,out=[];
+ if(N.wolf!=null&&N.wolf!==N.guard&&!N.healed&&S.P[N.wolf].r!='criceto')kill(N.wolf,out);
+ if(N.pois!=null)kill(N.pois,out);
+ if(N.seen!=null&&S.P[N.seen].r=='criceto')kill(N.seen,out);
+ S.log.push(`Alba ${S.round}: ${out.length?'muore '+list(out.map(nm)):'nessuna vittima'}.`);
+ S.burned=null;delete S.nightSnap;delete S.N;hist=[];
+ S.D={k:'dawn',list:out,next:'day'};
+ if(S.round==1&&S.lovers&&!S.multi){S.P.forEach(p=>p.seen=false);announce('È l’alba. Aprite gli occhi e passatevi il telefono: ognuno scopra in segreto se è innamorato.');to('lovers')}else showDead()}
+const deadLine=()=>{const D=S.D,n=list(D.list.map(nm)),b=nm(D.list[0]??0);
+ return D.k=='dawn'?(D.list.length>1?`È l’alba.|Il gallo canta, ma troppe finestre restano chiuse.|Questa notte il villaggio ha perso ${n}.`:n?one([`È l’alba.|La porta di ${n} è spalancata, e dentro non c’è nessuno.|Il villaggio ha perso ${n}.`,`È l’alba.|All’appello manca una voce.|Quella di ${n}.`,`È l’alba.|Il gallo canta. ${n}, invece, non risponde più.`]):one(['È l’alba.|Contatevi pure: ci siete tutti.|Questa notte non è morto nessuno.','È l’alba.|Che strano silenzio… Nessuna vittima, questa notte.']))
+ :D.k=='burn'?(D.list.length?one([`Il villaggio ha deciso.|Al rogo va ${b}.`,`La piazza si riempie, il fuoco è acceso.|Addio, ${b}.`])+(D.list[1]!=null?`|E ${nm(D.list[1])}, a guardare le fiamme, muore di crepacuore.`:''):'Il villaggio non trova un accordo.|Oggi il rogo resta spento.')
+ :D.list.length?`Uno sparo.|Il Cacciatore porta con sé ${n}.`:'Il Cacciatore abbassa il fucile.|Non spara.'};
+const deadSay=()=>{const D=S.D,n=D.list.length;if(!n)return'';return D.k=='dawn'?(n>1?'È l’alba.|Il gallo canta, ma troppe finestre restano chiuse.|Guardate chi manca all’appello.':one(['È l’alba.|Una porta è spalancata, e dentro non c’è nessuno.|Guardate chi manca all’appello.','È l’alba.|Il gallo canta, ma qualcuno non risponde più.|Guardate chi manca all’appello.'])):D.k=='burn'?one(['Il villaggio ha deciso.|Il rogo è acceso. Addio.','La piazza si riempie, il fuoco è acceso.|Addio.'])+(n>1?'|E qualcuno, a guardare le fiamme, muore di crepacuore.':''):'Uno sparo.|Il Cacciatore non se ne va da solo.'};
+function showDead(){S.D.tx=deadLine();announce(S.D.tx,deadSay());to('dead')}
+function proceed(){const n=S.D.next;
+ while(S.hunt.length&&!al().length)S.hunt.shift();
+ if(S.hunt.length){S.sel=null;announce(`${nm(S.hunt[0])} era il Cacciatore. Scegli chi portare con te.`,'Fermi tutti.|Il Cacciatore ha ancora un colpo in canna.');return to('hunter')}
+ const w=winner();if(w){S.win=w;announce('È finita.|'+WIN[w].join('.|'));return to('end')}
+ if(n=='day'){S.T={left:S.opt.mins*60,run:true,at:Date.now()};announce(one(CALM));to('day')}else startNight()}
+function winner(){if(S.jest)return'giullare';const A=al(),W=of('lupo').length,C=of('criceto').length,H=A.length-W-C;
+ if(!A.length)return'nessuno';
+ if(S.lovers&&A.length==2&&S.lovers.every(i=>A.includes(i))&&R[S.P[A[0]].r].t!=R[S.P[A[1]].r].t)return'amanti';
+ if(!W||W>=H)return C?'criceto':W?'lupi':'villaggio'}
+const WIN={villaggio:['Vince il villaggio','Tutti i lupi sono stati eliminati.'],lupi:['Vincono i lupi','I lupi sono ormai tanti quanti gli abitanti.'],criceto:['Vince il Criceto mannaro','È arrivato vivo alla fine: vince da solo.'],giullare:['Vince il Giullare','Voleva il rogo e lo ha ottenuto.'],amanti:['Vincono gli innamorati','Sono rimasti soltanto loro due.'],nessuno:['Non vince nessuno','Il villaggio è deserto.']};
+function burn(i){const out=[];if(i!=null){S.burned=i;if(S.P[i].r=='giullare')S.jest=true;kill(i,out)}
+ S.log.push(`Giorno ${S.round}: ${i!=null?`${nm(i)} al rogo`+(out[1]!=null?`, ${nm(out[1])} muore di crepacuore`:''):'nessuno al rogo'}.`);
+ S.D={k:'burn',list:out,next:'night'};showDead()}
+function shoot(){const out=[];S.hunt.shift();if(S.sel!=null)kill(S.sel,out);S.log.push(`Il Cacciatore ${out.length?'porta con sé '+list(out.map(nm)):'non spara'}.`);S.D={k:'shot',list:out,next:S.D.next};showDead()}
+const left=()=>S.T?Math.max(0,S.T.run?S.T.left-(Date.now()-S.T.at)/1000:S.T.left):0;
+const mmss=s=>{s=Math.ceil(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const rank=()=>{const c=S.phase=='ballot'?S.B:al();return c.map(i=>[i,S.V[i]||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])};
+
+/* ---------- Schermate ---------- */
+const btn=(a,t,v='',c='',x='')=>`<button id="b-${a}-${v}" data-a="${a}" data-v="${v}" class="${c}" ${x}>${t}</button>`;
+const pick=(ids,sel,a='sel')=>`<div class="grid">${ids.map(i=>btn(a,esc(nm(i)),i,'',`aria-pressed="${sel.includes(i)}"`)).join('')}</div>`;
+const tag=(i,role,x='')=>`<div class="c ${x}">${role?pic(S.P[i].r):`<div class="pic" style="background:#a3242f">${BACK}</div>`}${esc(nm(i))}${role?`<small>${R[S.P[i].r].n}</small>`:''}</div>`;
+const V={
+setup(){const M=S.multi;const n=S.names.length,s=special(),c=Math.max(0,n-s),pb=problem(),tm={};
+ for(const k in S.counts)tm[R[k].t]=(tm[R[k].t]||0)+S.counts[k];tm.villaggio=(tm.villaggio||0)+c;
+ const vs=voices(),O=S.opt,sw=(k,t,d)=>`<label class="sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" id="o-${k}" data-o="${k}" ${O[k]?'checked':''}></label>`;
+ return scene(0,'<h1>Lupus in Fabula</h1><p>Il telefono fa da narratore. Voi mentite.</p>')+`<div class="wrap cols"><div class="stage" style="width:100%;gap:32px"><section><h2>Chi gioca${n?` (${n})`:''}</h2>${M?lobbyList():`<form id="f" class="row"><input class="x" id="name" autocomplete="off" maxlength="120" placeholder="Nome, o più nomi con la virgola" aria-label="Nome del giocatore"><button>Aggiungi</button></form>${err?`<p>${esc(err)}</p>`:''}<ul class="names">${S.names.map((x,i)=>`<li>${esc(x)}${btn('del','×',i,'',`aria-label="Togli ${esc(x)}"`)}</li>`).join('')}</ul>`}</section>
+ <section><h2>La partita</h2><div class="set">
+ ${M?sw('talk','Voce narrante','Parla solo questo telefono: tieni alto il volume.'):`<label class="sw"><span><b>Narratore</b><small>${O.me?'Una persona non gioca, legge il testo e tocca lo schermo.':'Il telefono parla e giocate tutti.'}</small></span><select id="o-me" data-o="me"><option value="" ${canSpeak||tts?'':'disabled'}>Voce del telefono</option><option value="1" ${O.me?'selected':''}>Leggo io</option></select></label>`}
+ ${(M?!O.talk:O.me)?'':`<div class="row" style="padding:10px 0">${false?`<select class="x" id="o-voice" data-o="voice" aria-label="Voce" style="width:auto">${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI==O.voice?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:''}<select class="x" id="o-rate" data-o="rate" aria-label="Velocità della voce" style="width:auto">${[['0.8','Lenta'],['0.95','Normale'],['1.15','Veloce']].map(([v,t])=>`<option value="${v}" ${v==O.rate?'selected':''}>${t}</option>`).join('')}</select>${btn('test','Prova la voce')}</div>`}
+ ${mute&&(M?O.talk:!O.me)?`<p class="warn">${voiceTip()}</p>`:''}
+ ${!M&&O.me&&!canSpeak?'<p class="soft">Questa app non ha la voce: per averla apri la pagina in Chrome o Safari.</p>':''}
+ <label class="sw"><b>Tempo per discutere</b><select id="o-mins" data-o="mins">${[1,2,3,4,5,7,10,15].map(m=>`<option value="${m}" ${m==O.mins?'selected':''}>${m} min</option>`).join('')}</select></label>
+ ${sw('ballot','Ballottaggio','I più votati si difendono, poi si rivota.')}${sw('reveal','Svela il ruolo dei morti','Più facile per il villaggio. Rende inutile il Medium.')}${sw('peace','Prima notte senza vittime','I lupi si riconoscono e basta.')}${sw('sound','Vento di notte',M?'Sottofondo mentre fate le vostre scelte.':'Copre il rumore di chi tocca lo schermo.')}</div></section></div>
+ <section><div class="row"><h2 class="x">I ruoli</h2>${btn('auto','Usa i consigliati','','',n<5?'disabled':'')}</div>
+ ${n>=5&&s<=n?`<div class="bar" aria-hidden="true">${Object.keys(TEAM).filter(k=>tm[k]).map(k=>`<i style="flex:${tm[k]};background:${TEAM[k]}"></i>`).join('')}</div><p>${tm.villaggio} per il villaggio, ${tm.lupi||0} per i lupi${tm.criceto||tm.giullare?`, ${(tm.criceto||0)+(tm.giullare||0)} per conto proprio`:''}.</p>`:''}
+ <div>${Object.keys(R).map(k=>{const r=R[k],q=k=='contadino'?c:S.counts[k]||0;return`<div class="role">${pic(k)}<div><b>${r.n}</b><small>${r.d}</small></div><div class="st">${k=='contadino'?`<span title="Calcolati da soli">${q}</span>`:btn('dec','−',k,'',`aria-label="Meno ${r.n}" ${q?'':'disabled'}`)+`<span>${q}</span>`+btn('inc','+',k,'',`aria-label="Più ${r.n}" ${q>=r.max?'disabled':''}`)}</div></div>`}).join('')}</div>
+ <p class="soft">I contadini riempiono da soli i posti rimasti.</p>${pb?`<p id="pb"><b>${pb}</b></p>`:''}${btn('deal','Estrai le carte','','go',pb?'disabled':'')}${M?btn('closeTable','Chiudi il tavolo','','txt'):btn('home','Giocate con un telefono a testa','','txt')}</section></div>`},
+deal(){return pass('Le carte','Passatevi il telefono. Ognuno tocca il proprio nome e guarda la sua carta senza farla vedere.','Tutti hanno visto la carta. Mettete il telefono al centro, a portata di tutti.','Comincia la notte','begin')},
+lovers(){return pass('Chi è innamorato?','Aprite gli occhi e passatevi il telefono. Tutti guardano, anche chi non ha niente da scoprire.','Tutti hanno guardato.','Scopri cosa è successo stanotte','showdead')},
+night(){const N=S.N,r=N.q[N.i],top=scene(1);
+ if(paused)return top+`<div class="wrap stage"><h2>Notte ${S.round} in pausa</h2><p>Chiudete gli occhi, poi una persona tocca il pulsante e chiude i suoi.</p>${btn('resume','Riprendi la notte','','go')}</div>`;
+ let b='';
+ if(cont)b=btn('cont','Continua','','go');
+ else if(!N.sleep&&N.sub=='act'){const me=of(r),s=N.sel;
+  const ok=(t,d)=>btn('nok',t,'','go',d?'disabled':'');
+  if(r=='massone')b=`<p>I massoni sono <b>${esc(list(of(r).map(nm)))}</b>.</p>`+ok('Fatto');
+  if(r=='cupido')b=pick(al(),s)+ok(s.length==2?`Unisci ${esc(list(s.map(nm)))}`:'Scegli due persone',s.length!=2);
+  if(r=='guardia')b=pick(al().filter(i=>!me.includes(i)&&i!==S.lastGuard),s)+ok(s.length?'Proteggi '+esc(nm(s[0])):'Non proteggere nessuno');
+  if(r=='lupo'){const p=S.round==1&&S.opt.peace;b=`<p>${me.length>1?'Il branco':'Il lupo'}: <b>${esc(list(me.map(nm)))}</b></p>`+(p?ok('Fatto'):pick(al().filter(i=>!me.includes(i)),s)+ok(s.length?'Sbranate '+esc(nm(s[0])):'Scegliete la vittima',!s.length))}
+  if(r=='strega'){b=(S.heal?(N.wolf!=null?`<p>I lupi hanno scelto <b>${esc(nm(N.wolf))}</b>.</p><div class="grid">${btn('heal','Usa la pozione che salva','','',`aria-pressed="${!!N.save}"`)}</div>`:'<p>Stanotte i lupi non hanno scelto nessuno.</p>'):'<p>Hai già usato la pozione che salva.</p>')+(S.poison?'<p>Pozione che uccide: tocca un nome per usarla.</p>'+pick(al().filter(i=>!me.includes(i)),s):'<p>Hai già usato la pozione che uccide.</p>')+ok(N.save||s.length?'Conferma: '+[N.save&&'salva '+esc(nm(N.wolf)),s.length&&'avvelena '+esc(nm(s[0]))].filter(Boolean).join(', '):'Non fare niente')}
+  if(r=='veggente')b=pick(al().filter(i=>!me.includes(i)),s)+ok(s.length?'Guarda '+esc(nm(s[0])):'Scegli una persona',!s.length);
+  if(r=='medium')b=(S.burned==null?'<p>Ieri nessuno è finito al rogo.</p>':verdict(S.burned,'era'))+ok('Ho capito')}
+ else if(!N.sleep&&N.sub=='result')b=verdict(N.seen,'è')+btn('nok','Ho capito','','go');
+ else if(!N.sleep&&N.sub=='fake')b='<p class="soft">Chi ha gli occhi chiusi non deve guardare.</p>';
+ return top+`<div class="wrap stage"><p class="line" aria-live="off">${esc(line)}</p>${mute&&!S.opt.me?'<p class="warn">'+voiceTip()+'</p>':''}${b}</div>`},
+dead(){const D=S.D,n=D.next=='night'&&!S.hunt.length;return scene(1)+`<div class="wrap stage"><p class="line">${esc(plain(D.tx))}</p>${D.list.length?`<div class="fall">${D.list.map(i=>tag(i,S.opt.reveal||S.win)).join('')}</div><p>Chi è morto non parla più fino alla fine della partita.</p>`:''}${n&&!winner()?'<p>Telefono al centro: sta per calare la notte.</p>':''}${btn('next',n&&!winner()?'Cala la notte':'Continua','','go')}</div>`},
+hunter(){const i=S.hunt[0];return scene(1)+`<div class="wrap stage"><p class="line">${esc(nm(i))} era il Cacciatore. Chi porti con te?</p>${pick(al(),S.sel==null?[]:[S.sel],'hsel')}${btn('shoot',S.sel==null?'Non sparare':'Spara a '+esc(nm(S.sel)),'','go')}</div>`},
+day(){const d=S.P.map((_,i)=>i).filter(i=>!S.P[i].alive);return scene(1)+`<div class="wrap stage"><h2>Giorno ${S.round}: discutete</h2><div class="clock" id="clock" role="timer">${mmss(left())}</div><div class="row">${btn('pause',S.T.run?'Pausa':'Riprendi','','x')}${btn('plus','+1 minuto','','x')}</div>${btn('vote','Passa al voto','','go')}<p><b>In vita (${al().length}):</b> ${esc(list(al().map(nm)))}.</p>${d.length?`<p class="soft"><b>Fuori gioco:</b> ${esc(list(d.map(i=>nm(i)+(S.opt.reveal?` (${R[S.P[i].r].n})`:''))))}.</p>`:''}</div>`},
+vote(){return tally('Si vota','Al tre, ognuno indica una persona. Segnate quanti voti prende ciascuno.',al())},
+ballot(){return tally('Ballottaggio',`${esc(list(S.B.map(nm)))}: difendetevi, poi si rivota solo tra voi.`,S.B)},
+end(){const w=S.win,wins=p=>w=='amanti'?S.lovers.includes(S.P.indexOf(p)):R[p.r].t==w;
+ const ix=S.P.map((_,i)=>i).sort((a,b)=>wins(S.P[b])-wins(S.P[a])),W=ix.filter(i=>wins(S.P[i])),L=ix.filter(i=>!wins(S.P[i]));
+ return scene(0,`<h1>${WIN[w][0]}</h1><p>${WIN[w][1]}</p>`)+`<div class="wrap stage">${W.length?`<h3>Hanno vinto</h3><div class="fall">${W.map(i=>tag(i,1)).join('')}</div>`:''}${L.length?`<h3>Hanno perso</h3><div class="fall">${L.map(i=>tag(i,1,'out')).join('')}</div>`:''}${btn('again','Rivincita con gli stessi ruoli','','go')}${btn('setup','Cambia giocatori o ruoli')}<h3>Com’è andata</h3><ol>${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>`}};
+const verdict=(i,v)=>{const w=S.P[i].r=='lupo';return`<div style="background:${w?'#c4262e':'#f6ecdc'};color:${w?'#fff':'#33132f'};border-radius:14px;padding:24px"><p class="line">${esc(nm(i))} ${w?'':'non '}${v} un lupo.</p></div>`};
+function pass(t,p,done,go,a){const L=S.phase=='lovers';
+ if(hold!=null){const q=S.P[hold.i];return scene(1)+`<div class="wrap stage" style="text-align:center"><h2>${esc(q.n)}, sei tu?</h2><p style="margin:auto">Tieni premuta la carta per guardarla. Quando lasci, si copre.</p>${face(L)}${btn('seen',hold.ok?'Ho visto, avanti':'Prima guarda la carta','','go',hold.ok?'':'disabled')}${hold.ok?'':btn('noseen','Non sono io','','txt')}</div>`}
+ const m=S.P.filter(q=>!q.seen).length;
+ return scene(1)+`<div class="wrap stage"><h2>${t}</h2><p>${m?p:done}</p>${m?`<div class="grid">${S.P.map((q,i)=>btn('card',esc(q.n)+(q.seen?'<br><small>ha visto</small>':''),i,'',q.seen?'disabled':'')).join('')}</div><p class="soft">Mancano ${m} su ${S.P.length}.</p>`:btn(a,go,'','go')}</div>`}
+function face(L){if(net.role)return faceM();const q=S.P[hold.i];if(!hold.on)return`<button class="card back" id="card">${BACK}Tieni premuto</button>`;
+ if(L){const y=S.lovers.includes(hold.i),o=y&&nm(S.lovers.find(x=>x!=hold.i));return`<button class="card" id="card">${pic(y?'cupido':'contadino')}<span class="big">${y?`Tu e ${esc(o)}`:'Nessun amore'}</span><span style="padding:0 10px 10px;font-weight:500;line-height:1.25">${y?'Se muore uno, muore anche l’altro.':'Cupido non ti ha colpito.'}</span></button>`}
+ return`<button class="card" id="card">${pic(q.r)}<span class="big">${R[q.r].n}</span><span style="padding:0 8px 8px;font-weight:500;line-height:1.25;font-size:15px">${R[q.r].d}</span></button>`}
+function tally(t,p,c){const tot=Object.values(S.V).reduce((a,b)=>a+b,0),n=al().length,r=rank(),tie=r.length>1&&r[0][1]==r[1][1];
+ let a;if(!r.length)a='';
+ else if(S.phase=='vote'&&S.opt.ballot&&r.length>1){const B=r.filter(x=>x[1]>=r[1][1]).map(x=>x[0]);a=btn('toballot',B.length>4?`Ballottaggio tra ${B.length} persone`:`Ballottaggio: ${esc(list(B.map(nm)))}`,B.join('-'),'go')}
+ else a=tie?'<p><b>Parità.</b> Rivotate, oppure oggi non brucia nessuno.</p>':btn('burn',`Al rogo ${esc(nm(r[0][0]))}`,r[0][0],'go');
+ return scene(1)+`<div class="wrap stage"><h2>${t}</h2><p>${p}</p><div>${c.map(i=>`<div class="vote"><span>${esc(nm(i))}</span><div class="st">${btn('vm','−',i,'',`aria-label="Togli un voto a ${esc(nm(i))}" ${S.V[i]?'':'disabled'}`)}<span>${S.V[i]||0}</span>${btn('vp','+',i,'',`aria-label="Voto a ${esc(nm(i))}" ${tot>=n?'disabled':''}`)}</div></div>`).join('')}</div><p class="soft">${tot} voti su ${n}.</p>${a}<div class="row">${btn('clear','Azzera i voti','','x',tot?'':'disabled')}${btn('burn','Nessuno al rogo','','x')}</div></div>`}
+
+function render(){if(net.role=='guest'||S.multi&&S.phase!='setup'||!S.single&&!S.multi)return renderM();const id=document.activeElement?.id;document.body.className=['dead','hunter','day','vote','ballot','lovers'].includes(S.phase)||S.phase=='end'&&S.win=='villaggio'?'day':'';
+ app.innerHTML=V[S.phase]();if(id&&app.contains($(id)))$(id).focus({preventScroll:true});save();if(S.multi)sync()}
+
+/* ---------- Ognuno dal suo telefono ----------
+ Il telefono di chi ospita tiene lo stato S e fa da arbitro. A ciascuno manda solo la sua
+ vista W, cifrata con una chiave comune a loro due; le scelte tornano cifrate nella presenza. */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const EC={name:'ECDH',namedCurve:'P-256'},shared=new Map(),sent={},heard={};
+const ME=KEY+'-io',saveMe=()=>{try{localStorage.setItem(ME,JSON.stringify({jwk:net.jwk,pub:net.pub,name:net.name,play:net.play,inside:net.role=='guest'&&net.room?.id}))}catch{}};
+async function keys(){let m=null;try{m=JSON.parse(localStorage.getItem(ME))}catch{}
+ if(m?.jwk){net.priv=await crypto.subtle.importKey('jwk',m.jwk,EC,false,['deriveKey']);Object.assign(net,{jwk:m.jwk,pub:m.pub,name:net.name||m.name||'',play:m.play!==false,back:m.inside});return}
+ const p=await crypto.subtle.generateKey(EC,true,['deriveKey']);net.priv=p.privateKey;net.jwk=await crypto.subtle.exportKey('jwk',p.privateKey);net.pub=b64(await crypto.subtle.exportKey('raw',p.publicKey));saveMe()}
+const keyFor=k=>{if(!shared.has(k))shared.set(k,crypto.subtle.importKey('raw',un(k),EC,false,[]).then(q=>crypto.subtle.deriveKey({name:'ECDH',public:q},net.priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])));return shared.get(k)};
+async function seal(k,o){const iv=crypto.getRandomValues(new Uint8Array(12));return{i:b64(iv),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFor(k),new TextEncoder().encode(JSON.stringify(o))))}}
+async function unseal(k,m){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(m.i)},await keyFor(k),un(m.c))))}
+
+async function connect(){const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('tts').then(async t=>{if(!t)return;tts=t;t.onSound?.(e=>{snd=e;if(e.on&&mute){mute=false;render()}});
+  try{$('snd').hidden=!(await t.soundButton?.($('snd'),{tone:'dark'}))}catch{}
+  if(S.phase=='setup'&&S.multi)render()});
+ const slow=setTimeout(()=>{if(!net.ready){net.ready=true;render()}},12000);
+ try{const[room,user]=await Promise.all([use('room'),use('user')]);
+  if(room){await keys();net.admin=!!(await user?.canEdit());net.room=room;const dead=e=>{net.err=e.code;net.room=null;render()};
+   room.onConnection(u=>{net.up=u;setTimeout(()=>{if(net.up==u&&net.role)render()},2000)},()=>{});
+   room.onPeers(({peers})=>{const h=hostOf(peers),was=net.host;net.peers=peers;net.host=h?.presence.host?String(h.presence.host).slice(0,20):null;
+    if(net.role=='host')hear();else if(net.host!=was)render()},dead);
+   room.on('v',got,()=>{});
+   if(S.multi){net.role='host';beHost()}else if(net.back==room.id&&net.name&&!S.single)beGuest()}}catch(e){net.err=e?.code||String(e)}
+ clearTimeout(slow);net.ready=true;render()}
+const hostOf=p=>p.find(x=>!x.sameTab&&x.presence?.host);
+const beHost=()=>{net.role='host';net.room.link(net.pub).then(u=>{net.link=u;const q=qrcode(0,'M');q.addData(u);q.make();net.qr=q.createSvgTag({cellSize:4,margin:12,scalable:true});render()});net.room.presence({host:net.name||'Narratore',j:null,a:null}).catch(()=>{});awake();hear()};
+const beGuest=()=>{net.role='guest';net.last=0;W=null;C={};net.room.presence({host:null,j:{n:net.name,k:net.pub},a:null,ack:0}).catch(()=>{});saveMe();awake()};
+
+/* ospite: legge chi c'è e cosa ha scelto */
+const crowd=()=>{const m=new Map();for(const p of net.peers){const j=p.presence?.j;if(p.sameTab||p.kind=='agent'||!j||typeof j.k!='string'||j.k.length>100||typeof j.n!='string'||!j.n.trim())continue;const o=m.get(j.k);if(!o||p.updatedAt>o.updatedAt)m.set(j.k,p)}return m};
+function hear(){if(net.role!='host')return;const c=crowd();
+ if(S.phase=='setup'){const ro=(net.play?[{n:net.name,k:net.pub}]:[]).concat([...c].map(([k,p])=>({n:p.presence.j.n.trim().slice(0,20),k}))).slice(0,24),old=S.roster||[],used=[];
+  ro.sort((a,b)=>{const x=old.findIndex(o=>o.k==a.k),y=old.findIndex(o=>o.k==b.k);return(x<0?99:x)-(y<0?99:y)});
+  for(const q of ro){let n=q.n,i=2;while(used.includes(n.toLowerCase()))n=q.n+' '+i++;used.push(n.toLowerCase());q.n=n}
+  if(JSON.stringify(ro)!=JSON.stringify(old)||S.names.length!=ro.length){S.roster=ro;S.names=ro.map(q=>q.n);refit()}}
+ else{for(const[k,p]of c){const m=p.presence.a,i=S.P.findIndex(q=>q.k==k);if(i<0||!m?.i||heard[k]==m.i)continue;heard[k]=m.i;unseal(k,m).then(x=>answer(i,x)).catch(()=>{})}
+  const g=S.P.filter(q=>q.k&&q.k!=net.pub&&!c.has(q.k)).map(q=>q.n).join(),a=[...c].filter(([k])=>!S.P.some(q=>q.k==k)).length;
+  if(g+a!=net.gone){net.gone=g+a;render()}}
+ sync()}
+async function sync(){if(net.role!='host'||!net.room)return;
+ for(const[k,p]of crowd()){const v=JSON.stringify(viewFor(S.phase=='setup'?(S.roster||[]).findIndex(q=>q.k==k):S.P.findIndex(q=>q.k==k)));let o=sent[k];
+  if(!o||o.v!=v)o=sent[k]={v,r:Math.max(Date.now(),(o?.r||0)+1),t:0};
+  if(p.presence.ack==o.r||Date.now()-o.t<2500)continue;o.t=Date.now();
+  try{let x=await seal(k,JSON.parse(v));if(x.c.length>3700)x=await seal(k,{...JSON.parse(v),log:null});if(sent[k]==o)await net.room.emit('v',{to:k.slice(1,25),k:net.pub,r:o.r,n:Date.now(),...x})}catch{}}}
+setInterval(sync,1300);
+/* giocatore: riceve la propria vista */
+async function got(m){const d=m.data;if(net.role!='guest'||!d||d.to!=net.pub.slice(1,25))return;if(d.k!=net.hk)net.last=0;if(d.r<(net.last||0))return;
+ try{const v=await unseal(d.k,d);if(d.r<(net.last||0))return;net.last=d.r;net.hk=d.k;net.off=Date.now()-d.n;net.room.presence({ack:d.r}).catch(()=>{});setView(v)}catch{}}
+function setView(v){const n=v.q!=W?.q||v.ph!=W?.ph;W=v;if(n){C={sel:v.ask?.cur||[],save:false};if(v.ph=='card')hold={i:0,ok:false,on:false};else if(!hold)hold={i:0,ok:true,on:false};try{if(v.ask&&v.ph!='day')navigator.vibrate?.(60)}catch{}}
+ render();if(n)scrollTo(0,0)}
+function send(x){C.sent=true;const o={q:W.q,...x};if(net.role=='host')answer(W.me,o);else seal(net.hk,o).then(a=>net.room.presence({a})).catch(()=>{C.sent=false;render()});render()}
+
+/* cosa si chiede a ciascuno */
+function ask(i){const p=S.P[i],A=al(),oth=A.filter(x=>x!=i),N=S.N,done=S.A[i];if(!p)return null;const cur=done?.t;
+ if(S.phase=='card')return{k:'card',cur};
+ if(S.phase=='hunter')return i==S.hunt[0]?{t:'Era la tua ultima cartuccia. Chi porti con te?',o:A,z:'Non sparare',b:'Spara a',cur}:null;
+ if(!p.alive)return null;
+ if(S.phase=='day')return{k:'ready',cur};
+ if(S.phase=='vote'||S.phase=='ballot')return{t:S.phase=='vote'?'Chi mandi al rogo?':'Ballottaggio: chi va al rogo?',o:(S.phase=='vote'?A:S.B).filter(x=>x!=i),z:'Nessuno al rogo',b:'Vota',cur};
+ if(S.phase!='mnight')return null;
+ if(N.st==1){
+  if(p.r=='lupo'&&!(S.round==1&&S.opt.peace)){const w=of('lupo'),v=w.filter(x=>x!=i&&S.A[x]?.t[0]!=null).map(x=>`${nm(x)} vuole ${nm(S.A[x].t[0])}.`);const all=w.every(x=>S.A[x]),same=new Set(w.map(x=>S.A[x]?.t[0])).size==1;
+   return{t:'Chi sbranate stanotte?',d:[w.length>1?'Dovete scegliere la stessa persona.':'',...v,all&&!same?'Non siete d’accordo: uno di voi cambi scelta.':''].filter(Boolean).join(' '),o:A.filter(x=>S.P[x].r!='lupo'),b:'Sbrana',cur}}
+  if(p.r=='veggente')return{t:'Su chi vuoi la verità?',o:oth,b:'Guarda',cur,lock:1};
+  if(p.r=='guardia')return{t:'Chi proteggi stanotte?',o:oth.filter(x=>x!==S.lastGuard),z:'Non proteggere nessuno',b:'Proteggi',cur};
+  if(p.r=='cupido'&&S.round==1)return{t:'Chi si innamora?',d:'Scegli due persone. Puoi scegliere anche te.',o:A,m:2,b:'Unisci',cur};
+  return{t:'Chi sospetti?',d:p.r=='lupo'?'Stanotte non si uccide: rispondi e basta.':'Non cambia la partita: serve perché tutti tocchino lo schermo.',o:oth,b:'Sospetto di',cur}}
+ if(p.r=='strega'&&(S.heal||S.poison))return{t:'Vuoi usare una pozione?',d:[S.heal?(N.wolf!=null?`I lupi hanno scelto ${nm(N.wolf)}.`:'I lupi non hanno scelto nessuno.'):'La pozione che salva è finita.',S.poison?'Tocca un nome per avvelenare.':'Il veleno è finito.'].join(' '),o:S.poison?oth:[],z:'Non fare niente',b:'Avvelena',h:S.heal&&N.wolf!=null?nm(N.wolf):0,cur};
+ return{t:'Di chi ti fidi?',d:'Non cambia la partita: serve perché tutti tocchino lo schermo.',o:oth,b:'Mi fido di',cur}}
+const waiting=()=>S.phase=='card'?S.P.map((_,i)=>i):S.phase=='hunter'?[S.hunt[0]]:['mnight','vote','ballot','day'].includes(S.phase)?al():[];
+function viewFor(i,full){const v={ph:S.phase,h:net.name,rd:S.round,c:{},me:i};
+ if(S.phase=='setup')return{...v,ph:'lobby',n:S.names};
+ if(i<0&&!full)return{...v,ph:'late'};
+ const p=S.P[i],w=waiting(),miss=w.filter(x=>!S.A[x]).length;
+ Object.assign(v,{q:S.q,n:S.P.map(x=>x.n),a:S.P.map(x=>+x.alive).join(''),tot:w.length,miss:S.phase=='mnight'?Math.max(1,miss):miss});
+ for(const x of S.P)v.c[x.r]=(v.c[x.r]||0)+1;
+ if(p){v.r=p.r;v.inf=[];const g=of(p.r,false).filter(x=>x!=i).map(nm);
+  if((p.r=='lupo'||p.r=='massone')&&g.length)v.inf.push(`${p.r=='lupo'?'Lupi':'Massoni'} con te: ${list(g)}.`);
+  if(S.lovers?.includes(i))v.inf.push(`Tu e ${nm(S.lovers.find(x=>x!=i))} siete innamorati.`);
+  v.inf.push(...p.notes.slice(-6));v.ask=ask(i);v.ok=!!S.A[i]}
+ if(S.phase=='day')v.T=S.T;
+ if(S.phase=='hunter')v.tx=`${nm(S.hunt[0])} era il Cacciatore. Ha ancora un colpo.`;
+ if(S.phase=='mnight')v.tx=S.N.st==1?'Il villaggio dorme. Tu no.':'La notte non è ancora finita.';
+ if(S.phase=='ballot'||S.phase=='dead'&&S.D.k=='burn')v.vt=S.votes;
+ if(S.phase=='dead'){v.tx=plain(S.D.tx);v.dl=S.D.list;if(S.opt.reveal)v.rl=S.D.list.map(x=>S.P[x].r)}
+ if(S.opt.reveal)v.rd2=S.P.map(x=>x.alive?0:x.r);
+ if(S.phase=='end'){v.w=S.win;v.rl=S.P.map(x=>x.r);v.lo=S.lovers;let t=0;v.log=full?S.log:S.log.filter(l=>(t+=l.length)<1100)}
+ return v}
+
+/* arbitro */
+function answer(i,x){if(!x||x.q!=S.q)return;const a=ask(i);if(!a||a.lock&&S.A[i])return;
+ const t=[...new Set(Array.isArray(x.t)?x.t:[])].filter(y=>!a.o||a.o.includes(y)),m=a.m||1;
+ if(!a.k){if(t.length>m||t.length<m&&!(a.z&&!t.length))return}
+ S.A[i]={t,s:!!x.s&&!!a.h};
+ if(S.phase=='mnight'&&S.N.st==1&&S.P[i].r=='veggente'){const l=S.P[t[0]].r=='lupo';S.N.seen=t[0];S.P[i].notes.push(`Notte ${S.round}: ${nm(t[0])} ${l?'è un lupo':'non è un lupo'}.`);S.log.push(`Notte ${S.round}: il Veggente scruta ${nm(t[0])}.`)}
+ if(S.phase=='hunter'){S.sel=t[0]??null;return shoot()}
+ if(waiting().every(y=>S.A[y])&&(S.phase!='mnight'||S.N.st!=1||new Set(of('lupo').filter(()=>!(S.round==1&&S.opt.peace)).map(y=>S.A[y].t[0])).size<2))return onward();
+ render()}
+function onward(){const f=S.phase;if(f=='card')return mNight();if(f=='day')return mVote();if(f=='vote'||f=='ballot')return count();if(f=='hunter'){S.sel=null;return shoot()}if(f=='mnight')return S.N.st==1?dusk():witch()}
+function mNight(){quiet();S.round++;S.N={st:1};
+ if(S.round>1)for(const i of of('medium'))S.P[i].notes.push(S.burned==null?`Giorno ${S.round-1}: nessuno al rogo.`:`Al rogo: ${nm(S.burned)} ${S.P[S.burned].r=='lupo'?'era un lupo':'non era un lupo'}.`);
+ windOn();announce(one(DARK)+'|Guardate il vostro schermo. E non fatelo vedere a nessuno.');to('mnight')}
+function dusk(){const N=S.N,L=t=>S.log.push(`Notte ${S.round}: ${t}`),g=r=>S.A[of(r)[0]]?.t??[];
+ if(S.round==1&&g('cupido').length==2){S.lovers=g('cupido');L(`Cupido fa innamorare ${list(S.lovers.map(nm))}.`)}
+ N.guard=g('guardia')[0]??null;if(of('guardia').length)S.lastGuard=N.guard;if(N.guard!=null)L(`la Guardia protegge ${nm(N.guard)}.`);
+ if(!(S.round==1&&S.opt.peace)){const c={};for(const w of of('lupo')){const t=S.A[w]?.t[0];if(t!=null)c[t]=(c[t]||0)+1}const m=Math.max(0,...Object.values(c)),b=Object.keys(c).filter(k=>c[k]==m);if(b.length){N.wolf=+one(b);L(`i lupi scelgono ${nm(N.wolf)}.`)}}
+ if(of('strega',false).length&&(of('strega').length||!S.opt.reveal)){N.st=2;announce('I lupi hanno finito.|Ma in una casa, al limite del bosco, una candela è ancora accesa.');to('mnight')}else dawn()}
+function witch(){const N=S.N,w=of('strega')[0],a=S.A[w],L=t=>S.log.push(`Notte ${S.round}: ${t}`);
+ if(a?.s&&S.heal){N.healed=true;S.heal=false;L(`la Strega salva ${nm(N.wolf)}.`)}
+ if(a&&a.t[0]!=null&&S.poison){N.pois=a.t[0];S.poison=false;L(`la Strega avvelena ${nm(N.pois)}.`)}dawn()}
+function mVote(){announce('Basta parole.|È ora di votare. Scegliete sul vostro telefono.');S.T=null;to('vote')}
+function count(){S.V={};S.votes=[];let no=0;for(const i of al()){const t=S.A[i]?.t[0];S.votes.push([i,t??-1]);if(t==null)no++;else S.V[t]=(S.V[t]||0)+1}
+ const r=rank();if(!r.length||no>r[0][1])return burn(null);
+ if(S.phase=='vote'&&S.opt.ballot&&r.length>1){S.B=r.filter(x=>x[1]>=r[1][1]).map(x=>x[0]);announce(`Al ballottaggio vanno ${list(S.B.map(nm))}.|Difendetevi, finché potete.`,'È ballottaggio.|Difendetevi, finché potete.');return to('ballot')}
+ burn(r.length>1&&r[0][1]==r[1][1]?null:r[0][0])}
+
+/* schermate */
+const voiceTip=()=>snd.drawn&&!snd.on?'Per sentire il narratore tocca il pulsante audio in alto a destra.':ttsNo?'La voce è disattivata nei permessi di questa pagina.':S.multi?'Qui la voce non parte. Il testo resta sullo schermo: qualcuno può leggerlo ad alta voce.':'Qui la voce non parte. Alza il volume e riprova, oppure scegli «Leggo io».';
+const lobbyList=()=>`${net.up?'':'<p class="warn">Non riesco a collegarmi agli altri telefoni. Controlla la connessione.</p>'}<ul class="names">${S.names.map(x=>`<li style="padding:11px 14px">${esc(x)}</li>`).join('')}</ul>${net.link?`<div class="inv"><div>${net.qr}</div><div><p><b>Fai entrare gli altri</b><br>Inquadrano il codice con la fotocamera, oppure mandi il link.</p>${btn('share',net.copied||(navigator.share?'Manda il link':'Copia il link'))}</div></div>`:''}<p class="soft">Tieni questa pagina aperta e lo schermo acceso per tutta la partita: il tuo telefono fa da arbitro.</p>`;
+function homeM(){const t='<h1>Lupus in Fabula</h1><p>Un villaggio, qualche lupo, molte bugie.</p>',x=btn('one','Gioca con un telefono solo','','txt');
+ let b;if(!net.ready)b='<p>Mi collego al villaggio…</p>';
+ else if(!net.room)b=`<h2>Qui si gioca con un telefono solo</h2><p>Non riesco a collegarmi. Controlla la connessione e ricarica la pagina.</p>${btn('one','Gioca con un telefono solo','','go')}`;
+ else{const ok=net.name.trim()?'':'disabled';b=`<h2>Come ti chiami?</h2><input id="myname" maxlength="20" autocomplete="off" placeholder="Il tuo nome" aria-label="Il tuo nome" value="${esc(net.name)}">${net.host?btn('join',`Entra al tavolo di ${esc(net.host)}`,'','go',ok):net.admin?'':`<p>Il tavolo non è ancora aperto. Scrivi il nome ed entra: partirete appena chi ospita è pronto.</p>${btn('join','Entra','','go',ok)}`}${net.admin&&!net.host?btn('open','Apri il tavolo','','go',ok)+`<label class="sw"><span><b>Gioco anch’io</b><small>Se lo spegni, questo schermo fa solo da narratore.</small></span><input type="checkbox" id="play" ${net.play?'checked':''}></label>`:''}`+x}
+ return scene(0,t)+`<div class="wrap stage">${b}</div>`}
+const faceM=()=>{if(!hold?.on)return`<button class="card back" id="card">${BACK}Tieni premuto</button>`;const q=R[W.r];return`<button class="card" id="card">${pic(W.r)}<span class="big">${q.n}</span><span style="padding:0 8px 8px;font-weight:500;line-height:1.25;font-size:15px">${W.inf.length?W.inf.map(esc).join('<br>'):q.d}</span></button>`};
+const ballots=()=>`<div>${Object.entries(W.vt.reduce((o,[a,b])=>{(o[b]=o[b]||[]).push(W.n[a]);return o},{})).sort((a,b)=>b[1].length-a[1].length).map(([t,v])=>`<div class="vote"><span>${t<0?'Nessuno':esc(W.n[t])}<br><small class="soft" style="font-weight:500">${esc(list(v))}</small></span><div class="st"><span>${v.length}</span></div></div>`).join('')}</div>`;
+function askM(){const a=W.ask,s=C.sel||[],m=a.m||1,ok=s.length==m||(a.z&&!s.length);
+ const lab=[C.save&&`Salva ${esc(a.h)}`,s.length?`${a.b} ${esc(list(s.map(i=>W.n[i])))}`:C.save?'':a.z||(m>1?'Scegli due persone':'Scegli una persona')].filter(Boolean).join(', ');
+ const locked=W.ok&&a.lock,same=W.ok&&!C.dirty;
+ return`<h2>${a.t}</h2>${a.d?`<p>${esc(a.d)}</p>`:''}${locked?'':`${a.h?`<div class="grid">${btn('msave',`Salva ${esc(a.h)}`,'','',`aria-pressed="${!!C.save}"`)}</div>`:''}<div class="grid">${a.o.map(i=>btn('msel',esc(W.n[i]),i,'',`aria-pressed="${s.includes(i)}"`)).join('')}</div>`}${same?`<p><b>Scelta inviata.</b>${locked?'':' Puoi cambiarla finché gli altri scelgono.'}</p>`:btn('msend',C.sent&&!W.ok?'Invio…':lab,'','go',ok&&!(C.sent&&!W.ok)?'':'disabled')}`}
+function gameM(){const w=W,H=net.role=='host',alive=w.me<0||w.a[w.me]=='1',live=w.n.filter((_,i)=>w.a?.[i]=='1'),out=w.n.map((n,i)=>[n,i]).filter(x=>w.a?.[x[1]]=='0');
+ const tag=(i,r,x='')=>`<div class="c ${x}">${r?pic(r):`<div class="pic" style="background:#a3242f">${BACK}</div>`}${esc(w.n[i])}${r?`<small>${R[r].n}</small>`:''}</div>`;
+ const wait=w.miss?`<p class="soft">${w.miss==1?'Manca una persona':`Mancano ${w.miss} persone`} su ${w.tot}.</p>`:'',note=w.inf?.length?`<p><b>${w.inf.map(esc).join('<br>')}</b></p>`:'',host=`<p class="soft">Decide ${esc(w.h)} quando andare avanti.</p>`;
+ let b='';
+ if(w.ph=='card')b=`<h2>${w.me<0?'Ognuno guarda la sua carta':esc(w.n[w.me])+', questa è la tua carta'}</h2>${w.me<0?'':`<p>Tieni premuto per vederla. Quando lasci, si copre.</p>${faceM()}${w.ok?'<p><b>Fatto.</b> Appena tutti hanno guardato, cala la notte.</p>':btn('mcard',hold.ok?'Ho visto la mia carta':'Prima guarda la carta','','go',hold.ok?'':'disabled')}`}${wait}`;
+ if(w.ph=='mnight')b=(w.me>=0&&alive?`<p class="soft">Notte ${w.rd}</p>${note}${w.ask?askM():''}`:`<p class="line">${esc(w.tx)}</p>${w.me>=0?'<p>Sei fuori gioco: guarda in silenzio.</p>':''}`)+wait;
+ if(w.ph=='dead')b=`<p class="line">${esc(w.tx)}</p>${w.dl.length?`<div class="fall">${w.dl.map((i,j)=>tag(i,w.rl?.[j])).join('')}</div>`:''}${w.dl.includes(w.me)?'<p><b>Sei fuori gioco.</b> Da ora non parlare più della partita.</p>':''}${w.vt?'<h3>Chi ha votato chi</h3>'+ballots():''}${H?btn('mnext','Continua','','go'):host}`;
+ if(w.ph=='hunter')b=`<p class="line">${esc(w.tx)}</p>${w.ask?askM():''}`;
+ if(w.ph=='day')b=`<h2>Giorno ${w.rd}: discutete</h2><div class="clock" id="clock" role="timer">${mmss(leftM())}</div>${w.ask?(w.ok?'<p><b>Sei pronto a votare.</b></p>':btn('mready','Sono pronto a votare','','go')):w.me>=0?'<p>Sei fuori gioco: ascolta e non parlare.</p>':''}${H?`<div class="row">${btn('pause',w.T.run?'Pausa':'Riprendi','','x')}${btn('plus','+1 minuto','','x')}${btn('mvote','Votate ora','','x')}</div>`:''}<p class="soft">Si vota allo scadere del tempo o quando sono pronti tutti.</p>`;
+ if(w.ph=='vote'||w.ph=='ballot')b=(w.vt?'<h3>Il primo voto</h3>'+ballots():'')+(w.ask?askM():`<h2>${w.ph=='vote'?'Il villaggio vota':'Ballottaggio'}</h2>${w.me>=0?'<p>Chi è fuori gioco non vota.</p>':''}`)+wait;
+ if(w.ph=='end'){const win=i=>w.w=='amanti'?w.lo.includes(i):R[w.rl[i]].t==w.w,ix=w.n.map((_,i)=>i),A=ix.filter(win),L=ix.filter(i=>!win(i));
+  b=`${w.me>=0?`<p class="line">${win(w.me)?'Hai vinto.':'Hai perso.'}</p>`:''}${A.length?`<h3>Hanno vinto</h3><div class="fall">${A.map(i=>tag(i,w.rl[i])).join('')}</div>`:''}${L.length?`<h3>Hanno perso</h3><div class="fall">${L.map(i=>tag(i,w.rl[i],'out')).join('')}</div>`:''}${H?btn('mlobby','Torna al tavolo per un’altra partita','','go'):host}${w.log?.length?`<h3>Com’è andata</h3><ol>${w.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:''}`}
+ else{if(H&&w.miss&&w.ph!='day')b+=btn('mskip',C.sure?'Sì, vai avanti senza aspettare':'Non aspettare chi manca','','txt');
+  if(['day','dead','vote','ballot','mnight','hunter'].includes(w.ph)){b+=`<p><b>In vita (${live.length}):</b> ${esc(list(live))}.</p>${out.length?`<p class="soft"><b>Fuori gioco:</b> ${esc(list(out.map(([n,i])=>n+(w.rd2?.[i]?` (${R[w.rd2[i]].n})`:''))))}.</p>`:''}`;if(w.me>=0&&alive)b+=faceM()}}
+ return(w.ph=='end'?scene(0,`<h1>${WIN[w.w][0]}</h1><p>${WIN[w.w][1]}</p>`):scene(1))+`<div class="wrap stage">${alertsM()}${b}</div>`}
+const leftM=()=>net.role=='host'?left():W.T.run?Math.max(0,W.T.left-(Date.now()-net.off-W.T.at)/1000):W.T.left;
+function alertsM(){const o=[];if(!net.room||!net.up)o.push('Connessione persa: provo a ricollegarmi.');
+ if(net.role=='guest'&&net.room&&net.up&&!net.host)o.push('Chi ospita non è collegato. Forse ha lo schermo spento: chiedi di riaprire la pagina.');
+ if(net.role=='host'){const c=crowd(),off=S.P.filter(p=>p.k&&p.k!=net.pub&&!c.has(p.k));if(off.length)o.push(`${esc(list(off.map(p=>p.n)))}: non in linea.`);
+  for(const[k,p]of c){if(S.P.some(q=>q.k==k))continue;const i=S.P.findIndex(q=>off.includes(q)&&q.n.toLowerCase()==p.presence.j.n.trim().toLowerCase());if(i>=0)o.push(`Qualcuno chiede di rientrare come ${esc(nm(i))}. È davvero quella persona?<br>${btn('back','Fai rientrare '+esc(nm(i)),i+'|'+k)}`)}
+  if(mute&&S.opt.talk)o.push(voiceTip())}
+ return o.map(x=>`<p class="warn">${x}</p>`).join('')}
+function renderM(){const id=document.activeElement?.id;let h;
+ if(S.multi&&!net.room)h=scene(0,'<h1>Lupus in Fabula</h1>')+`<div class="wrap stage"><h2>${net.ready?'Non riesco a riaprire il tavolo':'Riapro il tavolo…'}</h2>${net.ready?`<p>Ricarica la pagina: la partita è salvata su questo telefono.</p>${btn('closeTable','Abbandona la partita','','txt')}`:''}</div>`;
+ else if(S.multi){const v=viewFor(net.play?S.P.findIndex(p=>p.k==net.pub):-1,true);if(v.q!=W?.q||v.ph!=W?.ph){W=v;C={sel:[]};hold={i:0,ok:v.ph!='card',on:false}}W=v;h=gameM()}
+ else if(!net.role)h=homeM();
+ else if(!W||W.ph=='lobby'||W.ph=='late')h=scene(1)+`<div class="wrap stage">${W||!net.host?net.host||W?alertsM():'':''}<h2>${W?.ph=='late'?'C’è una partita in corso':W?'Sei al tavolo, '+esc(net.name):'Busso alla porta…'}</h2><p>${W?.ph=='late'?'Entri alla prossima. Resta su questa pagina.':W?`Appena ci siete tutti, ${esc(W.h)} estrae le carte.`:net.host?'Un attimo.':'Il tavolo non è ancora aperto, o chi ospita non è collegato. Resta qui: entri da solo appena apre.'}</p>${W?.n?`<ul class="names">${W.n.map(x=>`<li style="padding:11px 14px">${esc(x)}</li>`).join('')}</ul>`:''}</div>`;
+ else h=gameM();
+ const ph=net.role?W?.ph:'';document.body.className=['dead','hunter','day','vote','ballot'].includes(ph)||ph=='end'&&W.w=='villaggio'?'day':'';
+ app.innerHTML=h;if(id&&app.contains($(id)))$(id).focus({preventScroll:true});if(S.multi){save();sync()}}
+function menuM(){const H=net.role=='host',g=H?S.phase!='setup':W?.r;$('dl').innerHTML=`<h2>Menu</h2>${H?btn('talk',S.opt.talk?'Zittisci il narratore':'Fai parlare il narratore'):''}${g?btn('roles','Ruoli in partita'):''}${H?(g?btn('mquit','Termina la partita'):btn('closeTable','Chiudi il tavolo')):btn('leave','Esci dal tavolo')}${btn('close','Chiudi','','go')}`;dlg.open||dlg.showModal()}
+const AM={
+ async share(){try{if(navigator.share)return await navigator.share({title:'Lupus in Fabula',text:'Si gioca a Lupus in Fabula. Entra da qui:',url:net.link})}catch(e){if(e.name=='AbortError')return}try{await navigator.clipboard.writeText(net.link);net.copied='Link copiato'}catch{net.copied='Copia questo link: '+esc(net.link)}render();setTimeout(()=>{net.copied='';if(S.phase=='setup')render()},9000)},
+ one(){S.single=true;S.multi=false;S.names=S.solo||[];render();scrollTo(0,0)},
+ open(){saveMe();S.single=false;S.multi=true;S.solo=S.names;S.phase='setup';S.roster=[];S.names=[];beHost();render();scrollTo(0,0)},
+ closeTable(){dlg.close();quiet();windOff();S.multi=false;S.phase='setup';S.names=S.solo||[];net.role=null;W=null;net.room?.presence({host:null}).catch(()=>{});save();render()},
+ join(){beGuest();render()},
+ leave(){dlg.close();net.role=null;W=null;net.room?.presence({j:null,a:null,ack:null}).catch(()=>{});saveMe();render()},
+ mcard(){send({t:[]})},mready(){send({t:[]})},
+ msel(v){const s=C.sel,i=s.indexOf(+v),m=W.ask.m||1;if(i>=0)s.splice(i,1);else{if(s.length>=m)s.shift();s.push(+v)}C.dirty=true;C.sent=false;render()},
+ msave(){C.save=!C.save;C.dirty=true;C.sent=false;render()},
+ msend(){C.dirty=false;send({t:[...C.sel],s:C.save})},
+ mnext(){proceed()},mvote(){mVote()},
+ mskip(){if(C.sure)onward();else{C.sure=true;render()}},
+ back(v){const i=v.indexOf('|');S.P[+v.slice(0,i)].k=v.slice(i+1);render()},
+ mlobby(){quiet();S.phase='setup';S.roster=[];W=null;hear();render();scrollTo(0,0)},
+ mquit(){$('dl').innerHTML=`<h2>Terminare la partita?</h2><p>Tornate tutti al tavolo.</p>${btn('mstop','Termina','','go')}${btn('close','Continua a giocare')}`},
+ mstop(){dlg.close();windOff();AM.mlobby()},
+ talk(){S.opt.talk=!S.opt.talk;if(!S.opt.talk)quiet();dlg.close();render()}};
+document.addEventListener('input',e=>{if(e.target.id=='myname'){net.name=e.target.value;for(const b of app.querySelectorAll('[data-a=join],[data-a=open]'))b.disabled=!net.name.trim()}if(e.target.id=='play')net.play=e.target.checked});
+setInterval(()=>{const c=$('clock');if(net.role=='guest'&&W?.ph=='day'&&c)c.textContent=mmss(leftM())},300);
+
+/* ---------- Menu ---------- */
+function menu(){if(net.role)return menuM();const n=S.phase=='night';$('dl').innerHTML=`<h2>Menu</h2>${hist.length?btn('undo','Torna indietro di un passo'):''}${n?btn('renight','Ricomincia questa notte'):''}${btn('mode',S.opt.me?'Fai parlare il telefono':'Leggo io, senza voce','','',canSpeak?'':'disabled')}${btn('roles','Ruoli in partita')}${btn('quit','Termina la partita')}${btn('close','Chiudi','','go')}`;dlg.open||dlg.showModal()}
+const A={
+ del(v){S.names.splice(v,1);err='';refit()},
+ auto(){S.custom=false;refit()},
+ inc(v){S.custom=true;S.counts[v]=Math.max(R[v].min||1,(S.counts[v]||0)+1);render()},
+ dec(v){S.custom=true;let q=S.counts[v]-1;if(q<(R[v].min||0))q=0;if(q)S.counts[v]=q;else delete S.counts[v];render()},
+ test(){speak('Benvenuti al villaggio.|Stanotte qualcuno di voi mente.|E io so chi è.').then(()=>{mute=false;render()},()=>{mute=true;render()})},
+ deal(){if(!problem())deal()},again(){deal()},
+ setup(){quiet();windOff();to('setup')},
+ card(v){hold={i:+v,ok:false,on:false};render();scrollTo(0,0)},
+ noseen(){hold=null;render()},
+ seen(){S.P[hold.i].seen=true;hold=null;render()},
+ begin(){startNight()},showdead(){go(showDead)},
+ cont(){const c=cont;cont=null;c?.()},
+ sel(v){const s=S.N.sel,i=s.indexOf(+v),m=S.N.q[S.N.i]=='cupido'?2:1;if(i>=0)s.splice(i,1);else{if(s.length>=m)s.shift();s.push(+v)}render()},
+ heal(){S.N.save=!S.N.save;render()},
+ nok(){nightOk()},
+ resume(){paused=false;windOn();awake();night()},
+ next(){go(proceed)},
+ hsel(v){S.sel=S.sel===+v?null:+v;render()},
+ shoot(){go(shoot)},
+ pause(){S.T.left=left();S.T.run=!S.T.run;S.T.at=Date.now();render()},
+ plus(){S.T.left=left()+60;S.T.at=Date.now();S.T.said=false;render()},
+ vote(){go(()=>{S.T.left=left();S.T.run=false;S.V={};announce('È il momento di votare. Al tre, indicate una persona. Uno. Due. Tre.');to('vote')})},
+ vp(v){S.V[v]=(S.V[v]||0)+1;render()},vm(v){S.V[v]--;render()},clear(){S.V={};render()},
+ toballot(v){go(()=>{S.B=v.split('-').map(Number);S.V={};announce(`Al ballottaggio vanno ${list(S.B.map(nm))}. Difendetevi.`,'È ballottaggio.|Difendetevi, finché potete.');to('ballot')})},
+ burn(v){go(()=>burn(v===''?null:+v))},
+ menu,close(){dlg.close()},
+ undo(){dlg.close();quiet();S=hist.pop();if(S.T?.run){S.T.at=Date.now()}render()},
+ renight(){dlg.close();quiet();const s=S.nightSnap;S=clone(s);S.nightSnap=s;S.phase='night';S.N.sleep=true;night()},
+ mode(){S.opt.me=!S.opt.me;mute=false;dlg.close();if(S.phase=='night'&&!paused){quiet();night()}else{quiet();render()}},
+ roles(){let c={};if(net.role=='guest')c=W?.c||{};else S.P.forEach(p=>c[p.r]=(c[p.r]||0)+1);$('dl').innerHTML=`<h2>Ruoli in partita</h2><div>${Object.keys(R).filter(k=>c[k]).map(k=>`<div class="role">${pic(k)}<div><b>${R[k].n}</b><small>${R[k].d}</small></div><div class="st"><span>${c[k]}</span></div></div>`).join('')}</div>${btn('menu','Indietro')}`},
+ home(){S.single=false;render();scrollTo(0,0)},
+ quit(){$('dl').innerHTML=`<h2>Terminare la partita?</h2><p>I giocatori e i ruoli scelti restano salvati.</p>${btn('yesquit','Termina','','go')}${btn('menu','Continua a giocare')}`},
+ yesquit(){dlg.close();hist=[];hold=null;A.setup()}};
+Object.assign(A,AM);
+function refit(){if(!S.custom)S.counts=suggest(S.names.length);render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('submit',e=>{e.preventDefault();err='';const bad=[];
+ for(let x of $('name').value.split(/[,;\n]/)){x=x.trim().slice(0,20);if(!x)continue;
+  if(S.names.some(y=>y.toLowerCase()==x.toLowerCase()))bad.push(x);else if(S.names.length<24)S.names.push(x);else err='Al massimo 24 giocatori.'}
+ if(bad.length)err=`${list(bad)}: c’è già. Usa un nome diverso.`;refit();$('name').focus()});
+document.addEventListener('change',e=>{const k=e.target.dataset.o;if(!k)return;S.opt[k]=e.target.type=='checkbox'?e.target.checked:k=='me'?!!e.target.value:k=='mins'?+e.target.value:e.target.value;const d=$('name')?.value;render();if($('name'))$('name').value=d||''});
+/* carta: visibile solo mentre si preme */
+const show=on=>{if(!hold||hold.on==on)return;hold.on=on;if(on)hold.ok=true;const c=$('card'),t=document.createElement('div');t.innerHTML=face(S.phase=='lovers');const n=t.firstChild;c.className=n.className;c.innerHTML=n.innerHTML;const s=app.querySelector('[data-a=seen],[data-a=mcard]');if(s&&!on&&hold.ok){s.disabled=false;s.textContent=net.role?'Ho visto la mia carta':'Ho visto, avanti';app.querySelector('[data-a=noseen]')?.remove()}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#card'))show(true)});
+for(const x of['pointerup','pointercancel','blur'])addEventListener(x,()=>show(false));
+document.addEventListener('keydown',e=>{if(e.target.id=='card'&&/^( |Enter)$/.test(e.key)){e.preventDefault();show(true)}});
+document.addEventListener('keyup',()=>show(false));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#card'))e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)show(false);else if(S.phase!='setup')awake()});
+setInterval(()=>{if(S.phase!='day'||!S.T?.run)return;const l=left(),c=$('clock');if(S.multi&&l<=0)return mVote();if(c)c.textContent=mmss(l);if(l<=0&&!S.T.said){S.T.said=true;announce('Il tempo è scaduto. Si vota.')}},300);
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{if(S.phase=='setup'&&!$('name')?.value)render()};
+function start(d){let o=d?.phase?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(o?.phase&&(o.multi||V[o.phase])){const op=S.opt;S=o;S.opt={...op,...o.opt};if(!canSpeak)S.opt.me=true;if(!S.multi&&S.phase!='setup')S.single=true}
+ if(S.phase=='night')paused=true;render();connect()}
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
+}
+</script></body></html>

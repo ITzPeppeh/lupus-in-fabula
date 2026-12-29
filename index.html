@@ -238,7 +238,7 @@ function windOn(){if(!S.opt.sound||wind)return;try{
  for(let i=0;i<n;i++)d[i]=(l=(l+.02*(Math.random()*2-1))/1.02)*3.5;
  for(let i=0;i<4000;i++)d[i]=d[i]*i/4000+d[n-4000+i]*(1-i/4000);
  const s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain(),o=actx.createOscillator(),og=actx.createGain();
- s.buffer=b;s.loop=true;s.loopEnd=(n-4000)/actx.sampleRate;f.type='bandpass';f.frequency.value=420;f.Q.value=.6;o.frequency.value=.09;og.gain.value=190;g.gain.value=.35;
+ s.buffer=b;s.loop=true;s.loopEnd=(n-4000)/actx.sampleRate;f.type='bandpass';f.frequency.value=420;f.Q.value=.6;o.frequency.value=.09;og.gain.value=190;g.gain.value=.2;
  o.connect(og).connect(f.frequency);s.connect(f).connect(g).connect(actx.destination);s.start();o.start();wind={s,o};
  const h=actx.createOscillator(),hg=actx.createGain(),t=actx.currentTime+.2;h.type='triangle';h.frequency.setValueAtTime(230,t);h.frequency.exponentialRampToValueAtTime(560,t+.7);h.frequency.setValueAtTime(560,t+1.5);h.frequency.exponentialRampToValueAtTime(260,t+2.8);
  hg.gain.setValueAtTime(.0001,t);hg.gain.exponentialRampToValueAtTime(.09,t+.5);hg.gain.exponentialRampToValueAtTime(.0001,t+2.8);h.connect(hg).connect(actx.destination);h.start(t);h.stop(t+3)

@@ -114,8 +114,33 @@ body.day .star,body.day .bat{display:none}
 @keyframes ember{70%{opacity:1}to{transform:translate(var(--x),-105vh);opacity:0}}
 @keyframes flash{to{opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.cloud,.bat,.smoke{display:none}}
+
+/* Tutto in una videata: #app è alto quanto lo schermo e fit() sceglie quanto stringere. */
+html,body{height:100%;overflow:hidden}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.scene{flex:none}.wrap,.buio{flex:1 1 0;min-height:0;width:100%;position:relative}
+.wrap{padding-block:14px;overflow:hidden;align-content:start}.wrap.over{overflow-y:auto}
+.stage{gap:12px;max-width:692px}section{gap:10px}.buio{padding-block:64px 24px}
+.l1 .scene svg,.l1 .scene.s svg{height:104px}.l2 .scene svg,.l2 .scene.s svg{height:64px}
+.l1 .scene .t,.l2 .scene .t{position:static;padding:12px max(4vw,16px) 0;max-width:692px;margin:auto}.l2 .scene h1{font-size:34px}.l1 .scene .t p,.l2 .scene .t p{margin-top:2px;max-width:none}
+.clock{font-size:clamp(72px,min(30vw,18vh),150px)}
+.grid:has(>:nth-child(9)){grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.grid:has(>:nth-child(9)) button{min-height:50px;font-size:16px;padding:4px 8px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--field);border-radius:12px;padding:4px}.tabs button{padding:4px;background:none}.tabs [aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:6px 12px}
+.tile{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0 8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}
+.tile>button{grid-row:span 2;padding:0;height:58px;border-radius:8px;overflow:hidden;background:none}.tile .pic{height:100%;pointer-events:none}.tile b{font-size:15px;line-height:1.1}.tile .st button{width:40px;min-height:38px}.tile .st span{width:28px;font-size:22px}
+.sw{padding:7px 0}.sw small{font-size:14px}
+.names:has(>:nth-child(11)){gap:5px}.names:has(>:nth-child(11)) li{font-size:15px;padding-block:0!important;min-height:38px;padding-left:10px}
+.votes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));column-gap:20px}.votes:has(>:nth-child(8)){grid-template-columns:repeat(auto-fit,minmax(152px,1fr));column-gap:12px}.votes:has(>:nth-child(8)) .vote{font-size:15px;padding:2px 0;gap:4px}.votes:has(>:nth-child(8)) .st button{width:36px;min-height:40px}.votes:has(>:nth-child(8)) .st span{width:22px;font-size:20px}
+.fall.many{gap:8px}.fall.many .c{width:calc(25% - 6px);max-width:128px;font-size:14px}.fall.many .pic{height:74px;margin-bottom:4px}.fall.many small{font-size:13px}
+.mini{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:2px solid var(--line)}
+.stage{grid-auto-rows:max-content}.card{height:calc(min(270px,76vw)*1.4)}
+.stage:has(.many>:nth-child(9)) .fall.many .c{width:82px;font-size:13px;padding-bottom:4px}.stage:has(.many>:nth-child(9)) .fall.many .pic{height:48px}.stage:has(.many>:nth-child(9)) .fall.many small{font-size:12px;line-height:1.1}
+.stage:has(.many>:nth-child(9)) .c small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.votes.esiti{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));column-gap:14px}.esiti .vote{font-size:16px;padding:4px 0;line-height:1.25}.esiti small{font-size:14px}
+#peek{position:fixed;inset:0;z-index:6;background:#1a0a1de6;display:grid;place-items:center;pointer-events:none}#peek[hidden]{display:none}#peek .card{animation:flip .28s ease-out both}
 </style></head><body>
-<main id="app"></main><div id="snd" hidden></div><div id="fx" aria-hidden="true"></div><dialog id="dlg" aria-label="Menu"><div id="dl"></div></dialog>
+<main id="app"></main><div id="snd" hidden></div><div id="peek" hidden></div><div id="fx" aria-hidden="true"></div><dialog id="dlg" aria-label="Menu"><div id="dl"></div></dialog>
 <script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/rete.js"></script>
 <script>
 {
@@ -319,18 +344,17 @@ const V={
 setup(){const M=S.multi;const n=S.names.length,s=special(),c=Math.max(0,n-s),pb=problem(),tm={};
  for(const k in S.counts)tm[R[k].t]=(tm[R[k].t]||0)+S.counts[k];tm.villaggio=(tm.villaggio||0)+c;
  const vs=voices(),O=S.opt,sw=(k,t,d)=>`<label class="sw"><span><b>${t}</b><small>${d}</small></span><input type="checkbox" id="o-${k}" data-o="${k}" ${O[k]?'checked':''}></label>`;
- return scene(0,'<h1>Lupus in Fabula</h1><p>Il telefono fa da narratore. Voi mentite.</p>')+`<div class="wrap cols"><div class="stage" style="width:100%;gap:32px"><section><h2>Chi gioca${n?` (${n})`:''}</h2>${M?lobbyList():`<form id="f" class="row"><input class="x" id="name" autocomplete="off" maxlength="120" placeholder="Nome, o più nomi con la virgola" aria-label="Nome del giocatore"><button>Aggiungi</button></form>${err?`<p>${esc(err)}</p>`:''}<ul class="names">${S.names.map((x,i)=>`<li>${esc(x)}${btn('del','×',i,'',`aria-label="Togli ${esc(x)}"`)}</li>`).join('')}</ul>`}</section>
- <section><h2>La partita</h2><div class="set">
+ const T=(k,t)=>btn('tab',t,k,'',`role="tab" aria-selected="${tab==k}"`);
+ return scene(1)+`<div class="wrap stage"><div class="tabs" role="tablist">${T('chi','Giocatori')+T('ruoli','Ruoli')+T('regole','Regole')}</div>
+ ${tab=='chi'?`<section><h2>Chi gioca${n?` (${n})`:''}</h2>${M?lobbyList():`<form id="f" class="row"><input class="x" id="name" autocomplete="off" maxlength="120" placeholder="Nome, o più nomi con la virgola" aria-label="Nome del giocatore"><button>Aggiungi</button></form>${err?`<p>${esc(err)}</p>`:''}<ul class="names">${S.names.map((x,i)=>`<li>${esc(x)}${btn('del','×',i,'',`aria-label="Togli ${esc(x)}"`)}</li>`).join('')}</ul>`}${M?'':btn('home','Giocate con un telefono a testa','','txt')}</section>`:tab=='ruoli'?`<div class="row"><p class="x">${n>=5&&s<=n?`${tm.villaggio} con il villaggio, ${tm.lupi||0} con i lupi${tm.criceto||tm.giullare?`, ${(tm.criceto||0)+(tm.giullare||0)} da soli`:''}. `:''}Tocca una figura per leggere cosa fa.</p>${btn('auto','Consigliati','','',n<5?'disabled':'')}</div>
+ <div class="tiles">${Object.keys(R).map(k=>{const r=R[k],q=k=='contadino'?c:S.counts[k]||0;return`<div class="tile">${btn('info',pic(k),k,'',`aria-label="Cosa fa: ${r.n}"`)}<b>${r.n}</b><div class="st">${k=='contadino'?`<span>${q}</span><small class="soft">i posti rimasti</small>`:btn('dec','−',k,'',`aria-label="Meno ${r.n}" ${q?'':'disabled'}`)+`<span>${q}</span>`+btn('inc','+',k,'',`aria-label="Più ${r.n}" ${q>=r.max?'disabled':''}`)}</div></div>`}).join('')}</div>`:`<div class="set">
  ${M?sw('talk','Voce narrante','Parla solo questo telefono, e di notte chiama i ruoli: tieni alto il volume.'):`<label class="sw"><span><b>Narratore</b><small>${O.me?'Una persona non gioca, legge il testo e tocca lo schermo.':'Il telefono parla e giocate tutti.'}</small></span><select id="o-me" data-o="me"><option value="" ${canSpeak||tts?'':'disabled'}>Voce del telefono</option><option value="1" ${O.me?'selected':''}>Leggo io</option></select></label>`}
  ${(M?!O.talk:O.me)?'':`<div class="row" style="padding:10px 0">${false?`<select class="x" id="o-voice" data-o="voice" aria-label="Voce" style="width:auto">${vs.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI==O.voice?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:''}<select class="x" id="o-rate" data-o="rate" aria-label="Velocità della voce" style="width:auto">${[['0.8','Lenta'],['0.95','Normale'],['1.15','Veloce']].map(([v,t])=>`<option value="${v}" ${v==O.rate?'selected':''}>${t}</option>`).join('')}</select>${btn('test','Prova la voce')}</div>`}
  ${mute&&(M?O.talk:!O.me)?`<p class="warn">${voiceTip()}</p>`:''}
  ${!M&&O.me&&!canSpeak?'<p class="soft">Questa app non ha la voce: per averla apri la pagina in Chrome o Safari.</p>':''}
  <label class="sw"><b>Tempo per discutere</b><select id="o-mins" data-o="mins">${[1,2,3,4,5,7,10,15].map(m=>`<option value="${m}" ${m==O.mins?'selected':''}>${m} min</option>`).join('')}</select></label>
- ${sw('ballot','Ballottaggio','I più votati si difendono, poi si rivota.')}${sw('reveal','Svela il ruolo dei morti','Più facile per il villaggio. Rende inutile il Medium.')}${sw('peace','Prima notte senza vittime','I lupi si riconoscono e basta.')}${sw('sound','Vento di notte','Copre il rumore di chi tocca lo schermo.')}</div></section></div>
- <section><div class="row"><h2 class="x">I ruoli</h2>${btn('auto','Usa i consigliati','','',n<5?'disabled':'')}</div>
- ${n>=5&&s<=n?`<div class="bar" aria-hidden="true">${Object.keys(TEAM).filter(k=>tm[k]).map(k=>`<i style="flex:${tm[k]};background:${TEAM[k]}"></i>`).join('')}</div><p>${tm.villaggio} per il villaggio, ${tm.lupi||0} per i lupi${tm.criceto||tm.giullare?`, ${(tm.criceto||0)+(tm.giullare||0)} per conto proprio`:''}.</p>`:''}
- <div>${Object.keys(R).map(k=>{const r=R[k],q=k=='contadino'?c:S.counts[k]||0;return`<div class="role">${pic(k)}<div><b>${r.n}</b><small>${r.d}</small></div><div class="st">${k=='contadino'?`<span title="Calcolati da soli">${q}</span>`:btn('dec','−',k,'',`aria-label="Meno ${r.n}" ${q?'':'disabled'}`)+`<span>${q}</span>`+btn('inc','+',k,'',`aria-label="Più ${r.n}" ${q>=r.max?'disabled':''}`)}</div></div>`}).join('')}</div>
- <p class="soft">I contadini riempiono da soli i posti rimasti.</p>${pb?`<p id="pb"><b>${pb}</b></p>`:''}${btn('deal','Estrai le carte','','go',pb?'disabled':'')}${M?btn('closeTable','Chiudi il tavolo','','txt'):btn('home','Giocate con un telefono a testa','','txt')}</section></div>`},
+ ${sw('ballot','Ballottaggio','I più votati si difendono, poi si rivota.')}${sw('reveal','Svela il ruolo dei morti','Più facile per il villaggio. Rende inutile il Medium.')}${sw('peace','Prima notte senza vittime','I lupi si riconoscono e basta.')}${sw('sound','Vento di notte','Copre il rumore di chi tocca lo schermo.')}</div>`}
+ ${pb?`<p id="pb"><b>${pb}</b></p>`:''}${btn('deal','Estrai le carte','','go',pb?'disabled':'')}</div>`},
 deal(){return pass('Le carte','Passatevi il telefono. Ognuno tocca il proprio nome e guarda la sua carta senza farla vedere.','Tutti hanno visto la carta. Mettete il telefono al centro, a portata di tutti.','Comincia la notte','begin')},
 lovers(){return pass('Chi è innamorato?','Aprite gli occhi e passatevi il telefono. Tutti guardano, anche chi non ha niente da scoprire.','Tutti hanno guardato.','Scopri cosa è successo stanotte','showdead')},
 night(){const N=S.N,r=N.q[N.i],top=scene(1);
@@ -356,7 +380,7 @@ vote(){return tally('Si vota','Al tre, ognuno indica una persona. Segnate quanti
 ballot(){return tally('Ballottaggio',`${esc(list(S.B.map(nm)))}: difendetevi, poi si rivota solo tra voi.`,S.B)},
 end(){const w=S.win,wins=p=>w=='amanti'?S.lovers.includes(S.P.indexOf(p)):R[p.r].t==w;
  const ix=S.P.map((_,i)=>i).sort((a,b)=>wins(S.P[b])-wins(S.P[a])),W=ix.filter(i=>wins(S.P[i])),L=ix.filter(i=>!wins(S.P[i]));
- return scene(0,`<h1>${WIN[w][0]}</h1><p>${WIN[w][1]}</p>`)+`<div class="wrap stage">${W.length?`<h3>Hanno vinto</h3><div class="fall">${W.map(i=>tag(i,1)).join('')}</div>`:''}${L.length?`<h3>Hanno perso</h3><div class="fall">${L.map(i=>tag(i,1,'out')).join('')}</div>`:''}${btn('again','Rivincita con gli stessi ruoli','','go')}${btn('setup','Cambia giocatori o ruoli')}<h3>Com’è andata</h3><ol>${S.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>`}};
+ return scene(0,`<h1>${WIN[w][0]}</h1><p>${WIN[w][1]}</p>`)+`<div class="wrap stage">${W.length?`<h3>Hanno vinto</h3><div class="fall many">${W.map(i=>tag(i,1)).join('')}</div>`:''}${L.length?`<h3>Hanno perso</h3><div class="fall many">${L.map(i=>tag(i,1,'out')).join('')}</div>`:''}${btn('again','Rivincita con gli stessi ruoli','','go')}<div class="row">${btn('setup','Cambia giocatori o ruoli','','x')}${btn('log','Com’è andata','','x')}</div></div>`}};
 const verdict=(i,v)=>{const w=S.P[i].r=='lupo';return`<div style="background:${w?'#c4262e':'#f6ecdc'};color:${w?'#fff':'#33132f'};border-radius:14px;padding:24px"><p class="line">${esc(nm(i))} ${w?'':'non '}${v} un lupo.</p></div>`};
 function pass(t,p,done,go,a){const L=S.phase=='lovers';
  if(hold!=null){const q=S.P[hold.i];return scene(1)+`<div class="wrap stage" style="text-align:center"><h2>${esc(q.n)}, sei tu?</h2><p style="margin:auto">Tieni premuta la carta per guardarla. Quando lasci, si copre.</p>${face(L)}${btn('seen',hold.ok?'Ho visto, avanti':'Prima guarda la carta','','go',hold.ok?'':'disabled')}${hold.ok?'':btn('noseen','Non sono io','','txt')}</div>`}
@@ -369,13 +393,19 @@ function tally(t,p,c){const tot=Object.values(S.V).reduce((a,b)=>a+b,0),n=al().l
  let a;if(!r.length)a='';
  else if(S.phase=='vote'&&S.opt.ballot&&r.length>1){const B=r.filter(x=>x[1]>=r[1][1]).map(x=>x[0]);a=btn('toballot',B.length>4?`Ballottaggio tra ${B.length} persone`:`Ballottaggio: ${esc(list(B.map(nm)))}`,B.join('-'),'go')}
  else a=tie?'<p><b>Parità.</b> Rivotate, oppure oggi non brucia nessuno.</p>':btn('burn',`Al rogo ${esc(nm(r[0][0]))}`,r[0][0],'go');
- return scene(1)+`<div class="wrap stage"><h2>${t}</h2><p>${p}</p><div>${c.map(i=>`<div class="vote"><span>${esc(nm(i))}</span><div class="st">${btn('vm','−',i,'',`aria-label="Togli un voto a ${esc(nm(i))}" ${S.V[i]?'':'disabled'}`)}<span>${S.V[i]||0}</span>${btn('vp','+',i,'',`aria-label="Voto a ${esc(nm(i))}" ${tot>=n?'disabled':''}`)}</div></div>`).join('')}</div><p class="soft">${tot} voti su ${n}.</p>${a}<div class="row">${btn('clear','Azzera i voti','','x',tot?'':'disabled')}${btn('burn','Nessuno al rogo','','x')}</div></div>`}
+ return scene(1)+`<div class="wrap stage"><h2>${t}</h2><p>${p}</p><div class="votes">${c.map(i=>`<div class="vote"><span>${esc(nm(i))}</span><div class="st">${btn('vm','−',i,'',`aria-label="Togli un voto a ${esc(nm(i))}" ${S.V[i]?'':'disabled'}`)}<span>${S.V[i]||0}</span>${btn('vp','+',i,'',`aria-label="Voto a ${esc(nm(i))}" ${tot>=n?'disabled':''}`)}</div></div>`).join('')}</div><p class="soft">${tot} voti su ${n}.</p>${a}<div class="row">${btn('clear','Azzera i voti','','x',tot?'':'disabled')}${btn('burn','Nessuno al rogo','','x')}</div></div>`}
 
 /* disegna la schermata e fa partire gli effetti solo quando cambia davvero */
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),beat={k:'',e:0,r:0,day:null};
 function paint(h,k,kind){const n=performance.now(),d=document.body.className,fresh=k!=beat.k;if(fresh)Object.assign(beat,{k,e:n});if(d!=beat.day)Object.assign(beat,{day:d,r:n});
  for(const[p,v]of[['--e',n-beat.e],['--r',n-beat.r],['--n',n]])app.style.setProperty(p,Math.round(v));
- app.innerHTML=h;if(fresh)fx(kind)}
+ app.innerHTML=h;fit();if(fresh)fx(kind)}
+/* prova prima a ridurre il paesaggio, poi a rimpicciolire; solo se non basta lascia scorrere il riquadro */
+function fit(){const w=app.querySelector('.wrap');if(!w)return;const full=()=>{const l=[...w.children].filter(x=>x.offsetHeight).pop();return l&&l.offsetTop+l.offsetHeight+10>w.clientHeight};
+ w.classList.remove('over');for(const[l,z]of[['',1],['l1',1],['l2',1],['l2',.93],['l2',.86],['l2',.8],['l2',.74],['l2',.68]]){app.className=l;w.style.zoom=z;if(!full())return}
+ w.classList.add('over')}
+addEventListener('resize',()=>{if(!/INPUT/.test(document.activeElement?.tagName))fit()});document.fonts?.ready.then(()=>fit());let tab='chi';
+
 function fx(kind){const f=$('fx');f.textContent='';if(!kind||calm.matches)return;
  if(kind=='shot'){f.innerHTML='<b></b>';app.animate([0,-9,8,-6,4,0].map(x=>({transform:`translateX(${x}px)`})),380);return}
  const up=kind=='burn'||kind=='lupi',c={burn:['#f0812f','#ffd36b','#e23b3f'],lupi:['#e23b3f','#a3242f','#f0812f']}[kind]||['#e23b3f','#ffcf7a','#8fb25a','#f6ecdc','#d9738a'];
@@ -383,7 +413,7 @@ function fx(kind){const f=$('fx');f.textContent='';if(!kind||calm.matches)return
  const m=f.firstChild;setTimeout(()=>{if(f.firstChild==m)f.textContent=''},7500)}
 const fxKind=(ph,k,w)=>ph=='dead'?({burn:'burn',shot:'shot'})[k]:ph=='end'?w:'';
 function render(){if(net.role=='guest'||S.multi&&S.phase!='setup'||!S.single&&!S.multi)return renderM();const id=document.activeElement?.id;document.body.className=['dead','hunter','day','vote','ballot','lovers'].includes(S.phase)||S.phase=='end'&&S.win=='villaggio'?'day':'';
- paint(V[S.phase](),[S.phase,S.round,S.N?.i,S.N?.sub,S.N?.sleep,paused,hold?.i].join(),fxKind(S.phase,S.D?.list.length&&S.D.k,S.win));if(id&&app.contains($(id)))$(id).focus({preventScroll:true});save();if(S.multi)sync()}
+ paint(V[S.phase](),[S.phase,S.round,S.N?.i,S.N?.sub,S.N?.sleep,paused,hold?.i,S.phase=='setup'&&tab].join(),fxKind(S.phase,S.D?.list.length&&S.D.k,S.win));if(id&&app.contains($(id)))$(id).focus({preventScroll:true});save();if(S.multi)sync()}
 
 /* ---------- Ognuno dal suo telefono ----------
  Il telefono di chi ospita tiene lo stato S e fa da arbitro. A ciascuno manda solo la sua
@@ -517,14 +547,14 @@ function count(){S.V={};S.votes=[];let no=0;for(const i of al()){const t=S.A[i]?
 
 /* schermate */
 const voiceTip=()=>snd.drawn&&!snd.on?'Per sentire il narratore tocca il pulsante audio in alto a destra.':ttsNo?'La voce è disattivata nei permessi di questa pagina.':S.multi?'Qui la voce non parte. Il testo resta sullo schermo: qualcuno può leggerlo ad alta voce.':'Qui la voce non parte. Alza il volume e riprova, oppure scegli «Leggo io».';
-const lobbyList=()=>`${net.up?'':'<p class="warn">Non riesco a collegarmi agli altri telefoni. Controlla la connessione.</p>'}<ul class="names">${S.names.map(x=>`<li style="padding:11px 14px">${esc(x)}</li>`).join('')}</ul>${net.link?`<div class="inv"><div>${net.qr}</div><div><p><b>Fai entrare gli altri</b><br>Inquadrano il codice con la fotocamera, oppure mandi il link.</p>${btn('share',net.copied||(navigator.share?'Manda il link':'Copia il link'))}</div></div>`:''}<p class="soft">Tieni questa pagina aperta e lo schermo acceso per tutta la partita: il tuo telefono fa da arbitro.</p>`;
+const lobbyList=()=>`${net.up?'':'<p class="warn">Non riesco a collegarmi agli altri telefoni. Controlla la connessione.</p>'}<ul class="names">${S.names.map(x=>`<li style="padding:11px 14px">${esc(x)}</li>`).join('')}</ul>${net.link?`<div class="inv"><div>${net.qr}</div><div><p><b>Fai entrare gli altri</b><br>Inquadrano il codice con la fotocamera, oppure mandi il link.</p>${btn('share',net.copied||(navigator.share?'Manda il link':'Copia il link'))}</div></div>`:''}<p class="soft">Tieni la pagina aperta e lo schermo acceso: il tuo telefono fa da arbitro.</p>`;
 function homeM(){const t='<h1>Lupus in Fabula</h1><p>Un villaggio, qualche lupo, molte bugie.</p>',x=btn('one','Gioca con un telefono solo','','txt');
  let b;if(!net.ready)b='<p>Mi collego al villaggio…</p>';
  else if(!net.room)b=`<h2>Qui si gioca con un telefono solo</h2><p>Non riesco a collegarmi. Controlla la connessione e ricarica la pagina.</p>${btn('one','Gioca con un telefono solo','','go')}`;
  else{const ok=net.name.trim()?'':'disabled';b=`<h2>Come ti chiami?</h2><input id="myname" maxlength="20" autocomplete="off" placeholder="Il tuo nome" aria-label="Il tuo nome" value="${esc(net.name)}">${net.host?btn('join',`Entra al tavolo di ${esc(net.host)}`,'','go',ok):net.admin?'':`<p>Il tavolo non è ancora aperto. Scrivi il nome ed entra: partirete appena chi ospita è pronto.</p>${btn('join','Entra','','go',ok)}`}${net.admin&&!net.host?btn('open','Apri il tavolo','','go',ok)+`<label class="sw"><span><b>Gioco anch’io</b><small>Se lo spegni, questo schermo fa solo da narratore.</small></span><input type="checkbox" id="play" ${net.play?'checked':''}></label>`:''}`+x}
  return scene(0,t)+`<div class="wrap stage">${b}</div>`}
 const faceM=()=>{if(!hold?.on)return`<button class="card back" id="card">${BACK}Tieni premuto</button>`;const q=R[W.r];return`<button class="card" id="card">${pic(W.r)}<span class="big">${q.n}</span><span style="padding:0 8px 8px;font-weight:500;line-height:1.25;font-size:15px">${W.inf.length?W.inf.map(esc).join('<br>'):q.d}</span></button>`};
-const ballots=()=>`<div>${Object.entries(W.vt.reduce((o,[a,b])=>{(o[b]=o[b]||[]).push(W.n[a]);return o},{})).sort((a,b)=>b[1].length-a[1].length).map(([t,v])=>`<div class="vote"><span>${t<0?'Nessuno':esc(W.n[t])}<br><small class="soft" style="font-weight:500">${esc(list(v))}</small></span><div class="st"><span>${v.length}</span></div></div>`).join('')}</div>`;
+const ballots=()=>`<div class="votes esiti">${Object.entries(W.vt.reduce((o,[a,b])=>{(o[b]=o[b]||[]).push(W.n[a]);return o},{})).sort((a,b)=>b[1].length-a[1].length).map(([t,v])=>`<div class="vote"><span>${t<0?'Nessuno':esc(W.n[t])}<br><small class="soft" style="font-weight:500">${esc(list(v))}</small></span><div class="st"><span>${v.length}</span></div></div>`).join('')}</div>`;
 function askM(){if(W.ask.k=='ack')return`<p class="line">${esc(W.ask.t)}</p>${W.ask.d?`<p>${esc(W.ask.d)}</p>`:''}${W.ok?'<p><b>Fatto.</b></p>':btn('mready','Ho visto','','go')}`;const a=W.ask,s=C.sel||[],m=a.m||1,ok=s.length==m||(a.z&&!s.length);
  const lab=[C.save&&(a.hl||`Salva ${esc(a.h)}`),s.length?`${a.b} ${esc(list(s.map(i=>W.n[i])))}`:C.save?'':a.z||(m>1?'Scegli due persone':'Scegli una persona')].filter(Boolean).join(', ');
  const locked=W.ok&&a.lock,same=W.ok&&!C.dirty;
@@ -537,14 +567,14 @@ function gameM(){const w=W,H=net.role=='host',alive=w.me<0||w.a[w.me]=='1',live=
  if(w.ph=='mnight'&&H&&paused)return scene(1)+`<div class="wrap stage"><h2>Notte ${w.rd} in pausa</h2><p>Dì a tutti di chiudere gli occhi, tocca il pulsante e chiudi i tuoi. La voce riprende da dove era rimasta.</p>${btn('mresume','Riprendi la notte','','go')}</div>`;
  if(w.ph=='mnight'&&!w.ask)return`<div class="buio"><button class="menu" id="menu" data-a="menu">Menu</button>${alertsM()}<p class="line">${w.me>=0&&alive?'Occhi chiusi':esc(w.tx)}</p><p>${w.me>=0&&alive?'Aprili solo quando la voce chiama il tuo ruolo.':w.me>=0?'Sei fuori gioco: puoi guardare, ma in silenzio.':''}</p></div>`;
  if(w.ph=='mnight')return scene(1)+`<div class="wrap stage">${alertsM()}${askM()}${wait}</div>`;
- if(w.ph=='dead')b=`<p class="line">${esc(w.tx)}</p>${w.dl.length?`<div class="fall">${w.dl.map((i,j)=>tag(i,w.rl?.[j],'',w.dk=='burn'&&!j)).join('')}</div>`:''}${w.dl.includes(w.me)?'<p><b>Sei fuori gioco.</b> Da ora non parlare più della partita.</p>':''}${w.cu?'<p><b>Cupido ha colpito.</b> Guardate tutti la vostra carta, qui sotto: c’è scritto se siete innamorati.</p>':''}${w.vt?'<h3>Chi ha votato chi</h3>'+ballots():''}${H?btn('mnext','Continua','','go'):host}`;
+ if(w.ph=='dead')b=`<p class="line">${esc(w.tx)}</p>${w.dl.length?`<div class="fall">${w.dl.map((i,j)=>tag(i,w.rl?.[j],'',w.dk=='burn'&&!j)).join('')}</div>`:''}${w.dl.includes(w.me)?'<p><b>Sei fuori gioco.</b> Da ora non parlare più della partita.</p>':''}${w.cu?'<p><b>Cupido ha colpito.</b> Tenete premuto il pulsante della vostra carta: c’è scritto se siete innamorati.</p>':''}${w.vt?'<h3>Chi ha votato chi</h3>'+ballots():''}${H?btn('mnext','Continua','','go'):host}`;
  if(w.ph=='hunter')b=`<p class="line">${esc(w.tx)}</p>${w.ask?askM():''}`;
  if(w.ph=='day')b=`<h2>Giorno ${w.rd}: discutete</h2><div class="clock" id="clock" role="timer">${mmss(leftM())}</div>${w.ask?(w.ok?'<p><b>Sei pronto a votare.</b></p>':btn('mready','Sono pronto a votare','','go')):w.me>=0?'<p>Sei fuori gioco: ascolta e non parlare.</p>':''}${H?`<div class="row">${btn('pause',w.T.run?'Pausa':'Riprendi','','x')}${btn('plus','+1 minuto','','x')}${btn('mvote','Votate ora','','x')}</div>`:''}<p class="soft">Si vota allo scadere del tempo o quando sono pronti tutti.</p>`;
  if(w.ph=='vote'||w.ph=='ballot')b=(w.vt?'<h3>Il primo voto</h3>'+ballots():'')+(w.ask?askM():`<h2>${w.ph=='vote'?'Il villaggio vota':'Ballottaggio'}</h2>${w.me>=0?'<p>Chi è fuori gioco non vota.</p>':''}`)+wait;
  if(w.ph=='end'){const win=i=>w.w=='amanti'?w.lo.includes(i):R[w.rl[i]].t==w.w,ix=w.n.map((_,i)=>i),A=ix.filter(win),L=ix.filter(i=>!win(i));
-  b=`${w.me>=0?`<p class="line">${win(w.me)?'Hai vinto.':'Hai perso.'}</p>`:''}${A.length?`<h3>Hanno vinto</h3><div class="fall">${A.map(i=>tag(i,w.rl[i])).join('')}</div>`:''}${L.length?`<h3>Hanno perso</h3><div class="fall">${L.map(i=>tag(i,w.rl[i],'out')).join('')}</div>`:''}${H?btn('mlobby','Torna al tavolo per un’altra partita','','go'):host}${w.log?.length?`<h3>Com’è andata</h3><ol>${w.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>`:''}`}
+  b=`${w.me>=0?`<p class="line">${win(w.me)?'Hai vinto.':'Hai perso.'}</p>`:''}${A.length?`<h3>Hanno vinto</h3><div class="fall many">${A.map(i=>tag(i,w.rl[i])).join('')}</div>`:''}${L.length?`<h3>Hanno perso</h3><div class="fall many">${L.map(i=>tag(i,w.rl[i],'out')).join('')}</div>`:''}${H?btn('mlobby','Torna al tavolo per un’altra partita','','go'):host}${w.log?.length?btn('log','Com’è andata'):''}`}
  else{if(H&&w.miss&&w.ph!='day')b+=btn('mskip',C.sure?'Sì, vai avanti senza aspettare':'Non aspettare chi manca','','txt');
-  if(['day','dead','vote','ballot','mnight','hunter'].includes(w.ph)){b+=`<p><b>In vita (${live.length}):</b> ${esc(list(live))}.</p>${out.length?`<p class="soft"><b>Fuori gioco:</b> ${esc(list(out.map(([n,i])=>n+(w.rd2?.[i]?` (${R[w.rd2[i]].n})`:''))))}.</p>`:''}`;if(w.me>=0&&(alive||w.cu))b+=faceM()}}
+  if(['day','dead','vote','ballot','mnight','hunter'].includes(w.ph)){b+=`<p><b>In vita (${live.length}):</b> ${esc(list(live))}.</p>${out.length?`<p class="soft"><b>Fuori gioco:</b> ${esc(list(out.map(([n,i])=>n+(w.rd2?.[i]?` (${R[w.rd2[i]].n})`:''))))}.</p>`:''}`;if(w.me>=0&&(alive||w.cu))b+='<button class="mini" id="card">Tieni premuto per la tua carta</button>'}}
  return(w.ph=='end'?scene(0,`<h1>${WIN[w.w][0]}</h1><p>${WIN[w.w][1]}</p>`):scene(1))+`<div class="wrap stage">${alertsM()}${b}</div>`}
 const leftM=()=>net.role=='host'?left():W.T.run?Math.max(0,W.T.left-(Date.now()-net.off-W.T.at)/1000):W.T.left;
 function alertsM(){const o=[];if(!net.room||!net.up)o.push('Connessione persa: provo a ricollegarmi.');
@@ -588,6 +618,9 @@ setInterval(()=>{const c=$('clock');if(net.role=='guest'&&W?.ph=='day'&&c){const
 /* ---------- Menu ---------- */
 function menu(){if(net.role)return menuM();const n=S.phase=='night';$('dl').innerHTML=`<h2>Menu</h2>${hist.length?btn('undo','Torna indietro di un passo'):''}${n?btn('renight','Ricomincia questa notte'):''}${btn('mode',S.opt.me?'Fai parlare il telefono':'Leggo io, senza voce','','',canSpeak?'':'disabled')}${btn('roles','Ruoli in partita')}${btn('quit','Termina la partita')}${btn('close','Chiudi','','go')}`;dlg.open||dlg.showModal()}
 const A={
+ tab(v){tab=v;render()},
+ info(k){$('dl').innerHTML=`<div class="role" style="grid-template-columns:90px minmax(0,1fr);border:0"><div class="pic" style="height:112px">${pic(k)}</div><div><h3>${R[k].n}</h3><p>${R[k].d}</p></div></div>${btn('close','Chiudi','','go')}`;dlg.showModal()},
+ log(){const L=net.role=='guest'?W.log:S.log;$('dl').innerHTML=`<h2>Com’è andata</h2><ol>${L.map(l=>`<li>${esc(l)}</li>`).join('')}</ol>${btn('close','Chiudi','','go')}`;dlg.showModal()},
  del(v){S.names.splice(v,1);err='';refit()},
  auto(){S.custom=false;refit()},
  inc(v){S.custom=true;S.counts[v]=Math.max(R[v].min||1,(S.counts[v]||0)+1);render()},
@@ -630,7 +663,7 @@ document.addEventListener('submit',e=>{e.preventDefault();err='';const bad=[];
  if(bad.length)err=`${list(bad)}: c’è già. Usa un nome diverso.`;refit();$('name').focus()});
 document.addEventListener('change',e=>{const k=e.target.dataset.o;if(!k)return;S.opt[k]=e.target.type=='checkbox'?e.target.checked:k=='me'?!!e.target.value:k=='mins'?+e.target.value:e.target.value;const d=$('name')?.value;render();if($('name'))$('name').value=d||''});
 /* carta: visibile solo mentre si preme */
-const show=on=>{if(!hold||hold.on==on)return;hold.on=on;if(on)hold.ok=true;const c=$('card'),t=document.createElement('div');t.innerHTML=face(S.phase=='lovers');const n=t.firstChild;c.className=n.className+' flip';c.innerHTML=n.innerHTML;const s=app.querySelector('[data-a=seen],[data-a=mcard]');if(s&&!on&&hold.ok){s.disabled=false;s.textContent=net.role?'Ho visto la mia carta':'Ho visto, avanti';app.querySelector('[data-a=noseen]')?.remove()}};
+const show=on=>{if(!hold||hold.on==on)return;hold.on=on;if(on)hold.ok=true;const c=$('card');if(!c||c.classList.contains('mini')||!$('peek').hidden){$('peek').hidden=!on;$('peek').innerHTML=on?faceM().replace('id="card"',''):'';return}const t=document.createElement('div');t.innerHTML=face(S.phase=='lovers');const n=t.firstChild;c.className=n.className+' flip';c.innerHTML=n.innerHTML;const s=app.querySelector('[data-a=seen],[data-a=mcard]');if(s&&!on&&hold.ok){s.disabled=false;s.textContent=net.role?'Ho visto la mia carta':'Ho visto, avanti';app.querySelector('[data-a=noseen]')?.remove()}};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('#card'))show(true)});
 for(const x of['pointerup','pointercancel','blur'])addEventListener(x,()=>show(false));
 document.addEventListener('keydown',e=>{if(e.target.id=='card'&&/^( |Enter)$/.test(e.key)){e.preventDefault();show(true)}});
